@@ -516,6 +516,7 @@
 
     function formatPrice(value) {
       if (isEmptyPrice(value)) return "—";
+
       const number = Number(value);
       return Number.isNaN(number)
         ? String(value)
@@ -628,18 +629,19 @@
         const items = repairItems.filter(item => item.groupId === group.id);
 
         header.append(title);
-
-        // 分類報價的第一行只列一次型號。
         const groupLines = [modelName];
 
         for (const item of items) {
           const value = row[item.key];
           const price = formatPrice(value);
-          const itemQuote = `${item.label} ${price}`;
-          const line = element("div", "price-row");
 
+          // 畫面與剪貼簿共用含「•」的品項名稱。
+          const itemLabel = `• ${item.label}`;
+          const itemQuote = `${itemLabel} ${price}`;
+
+          const line = element("div", "price-row");
           line.append(
-            element("div", "repair-name", item.label),
+            element("div", "repair-name", itemLabel),
             element(
               "div",
               isEmptyPrice(value) ? "repair-price empty" : "repair-price",
@@ -695,7 +697,6 @@
       try {
         await navigator.clipboard.writeText(quote);
       } catch {
-        // 使用 textarea 保留整個分類的換行。
         const field = document.createElement("textarea");
         field.value = quote;
         field.readOnly = true;
