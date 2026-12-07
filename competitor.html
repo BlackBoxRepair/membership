@@ -264,16 +264,22 @@
     }
 
     .copy-button {
-      min-height: 34px;
-      padding: 6px 9px;
+      display: inline-grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      padding: 0;
       border: 1px solid var(--line);
       border-radius: 9px;
       background: #fff;
       color: var(--blue);
-      font-size: 13px;
-      line-height: 1.2;
-      font-weight: 700;
-      white-space: nowrap;
+    }
+
+    .copy-button svg {
+      display: block;
+      width: 19px;
+      height: 19px;
+      pointer-events: none;
     }
 
     .copy-button:hover:not(:disabled),
@@ -288,7 +294,15 @@
       cursor: default;
     }
 
-    /* 提醒屬於該品項，獨占報價下方一整行。 */
+    .copy-button .check-icon,
+    .copy-button.copied .copy-icon {
+      display: none;
+    }
+
+    .copy-button.copied .check-icon {
+      display: block;
+    }
+
     .price-category-note {
       grid-column: 1 / -1;
       margin: 0;
@@ -394,6 +408,27 @@
     <footer class="store-footer">黑盒子維修中心-沙鹿站前店</footer>
   </main>
 
+  <template id="copyButtonTemplate">
+    <button type="button" class="copy-button" title="複製報價" aria-label="複製報價">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <g class="copy-icon">
+          <rect x="8" y="8" width="12" height="13" rx="2"></rect>
+          <path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path>
+        </g>
+        <path class="check-icon" d="m4 12 5 5L20 6"></path>
+      </svg>
+    </button>
+  </template>
+
   <script>
     const SUPABASE_URL = "https://hkygeqtxtvnslyrmfiux.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhreWdlcXR4dHZuc2x5cm1maXV4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcwMTY2MDUsImV4cCI6MjA5MjU5MjYwNX0.VY_XEmXpuiKaYiIH2H57gMTozaZtEDiqvaBSZ9A6kfQ";
@@ -453,6 +488,7 @@
     const statusBox = document.getElementById("statusBox");
     const priceList = document.getElementById("priceList");
     const backButton = document.getElementById("backToModels");
+    const copyButtonTemplate = document.getElementById("copyButtonTemplate");
 
     let allRows = [];
     let repairItems = [];
@@ -487,6 +523,7 @@
     function isEnabled(row) {
       const value = getField(row, "enabled", true);
       if (value === null || value === undefined || value === "") return true;
+
       return ["true", "1", "yes", "y", "on", "啟用", "顯示"]
         .includes(String(value).trim().toLowerCase());
     }
@@ -497,6 +534,7 @@
 
     function formatPrice(value) {
       if (isEmptyPrice(value)) return "—";
+
       const number = Number(value);
       return Number.isNaN(number)
         ? String(value)
@@ -599,6 +637,10 @@
       const isAppleScreen =
         item.groupId === "screen" && labelText.includes("蘋果原廠螢幕");
 
+      // 畫面與剪貼簿共用同一段提醒文字。
+      const note = isAppleBattery || isAppleScreen ? APPLE_NOTE : "";
+      const quote = `${modelName} ${item.label} ${price}`;
+
       const line = element("div", "price-row");
       const label = element("div", "repair-name", item.label);
       const amount = element(
@@ -606,23 +648,17 @@
         empty ? "repair-price empty" : "repair-price",
         price
       );
-      const button = element("button", "copy-button", "複製");
 
-      const quote = `${modelName} ${item.label} ${price}`;
-
-      // 原廠電池複製兩行：第一行報價，第二行原廠零件提醒。
-      button.dataset.quote = isAppleBattery ? `${quote}\n${APPLE_NOTE}` : quote;
-      button.type = "button";
+      const button = copyButtonTemplate.content.firstElementChild.cloneNode(true);
+      button.dataset.quote = note ? `${quote}\n${note}` : quote;
       button.disabled = empty;
-      button.setAttribute("aria-label", `複製${modelName} ${item.label}報價`);
-
-      if (empty) button.title = "此品項尚未填寫報價";
+      button.title = empty ? "此品項尚未填寫報價" : "複製報價";
+      button.setAttribute("aria-label", `複製 ${modelName} ${item.label} 報價`);
 
       line.append(label, amount, button);
 
-      // 紅字直接放在原廠品項的報價列內，位於下一個品項之前。
-      if (isAppleBattery || isAppleScreen) {
-        line.append(element("p", "price-category-note", APPLE_NOTE));
+      if (note) {
+        line.append(element("p", "price-category-note", note));
       }
 
       return line;
@@ -664,6 +700,7 @@
         document.body.append(field);
 
         let copied = false;
+
         try {
           field.focus();
           field.select();
@@ -683,12 +720,12 @@
       }
 
       clearTimeout(feedbackTimers.get(button));
-      button.textContent = "已複製";
       button.classList.add("copied");
+      button.title = "已複製";
 
       feedbackTimers.set(button, setTimeout(() => {
-        button.textContent = "複製";
         button.classList.remove("copied");
+        button.title = "複製報價";
         feedbackTimers.delete(button);
       }, 1500));
     }
@@ -730,6 +767,7 @@
           SUPABASE_URL,
           SUPABASE_ANON_KEY
         );
+
         const { data, error } = await client.from(TABLE_NAME).select("*");
         if (error) throw error;
 
