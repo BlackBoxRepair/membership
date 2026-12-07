@@ -272,13 +272,13 @@
       border: 1px solid var(--line);
       border-radius: 9px;
       background: #fff;
-      color: var(--blue);
     }
 
-    .copy-button svg {
-      display: block;
-      width: 19px;
-      height: 19px;
+    .copy-button span {
+      font-family: "Apple Color Emoji", "Segoe UI Emoji",
+        "Noto Color Emoji", sans-serif;
+      font-size: 19px;
+      line-height: 1;
       pointer-events: none;
     }
 
@@ -289,8 +289,7 @@
     }
 
     .copy-button:disabled {
-      color: #a1a1a6;
-      border-color: var(--soft-line);
+      opacity: .4;
       cursor: default;
     }
 
@@ -411,22 +410,8 @@
 
   <template id="copyButtonTemplate">
     <button type="button" class="copy-button" title="複製報價" aria-label="複製報價">
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <g class="copy-icon">
-          <rect x="8" y="8" width="12" height="13" rx="2"></rect>
-          <path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path>
-        </g>
-        <path class="check-icon" d="m4 12 5 5L20 6"></path>
-      </svg>
+      <span class="copy-icon" aria-hidden="true">📋</span>
+      <span class="check-icon" aria-hidden="true">✅</span>
     </button>
   </template>
 
@@ -687,7 +672,7 @@
     }
 
     async function copyQuote(button) {
-      // 從被點選的報價列取值，連同這一列下方的紅字一起複製。
+      // 讀取被點選的那一列，讓複製內容與畫面上的報價及提醒一致。
       const row = button.closest(".price-row");
       const model = selectedModel.textContent.trim();
       const name = row.querySelector(".repair-name").textContent.trim();
