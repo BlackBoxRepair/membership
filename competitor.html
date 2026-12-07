@@ -32,8 +32,8 @@
     body {
       margin: 0;
       min-height: 100vh;
-      color: var(--text);
       background: var(--bg);
+      color: var(--text);
       font-family: "TASA Explorer", -apple-system, BlinkMacSystemFont,
         "Segoe UI", sans-serif;
       -webkit-font-smoothing: antialiased;
@@ -73,9 +73,9 @@
     h1 {
       margin: 0;
       font-size: clamp(23px, 6.8vw, 30px);
+      font-weight: 800;
       line-height: 1.15;
       letter-spacing: -.045em;
-      font-weight: 800;
     }
 
     .selector-card,
@@ -135,8 +135,8 @@
       background: #fff;
       color: var(--text);
       font-size: 14px;
-      font-weight: 800;
       line-height: 1.2;
+      font-weight: 800;
     }
 
     .model-button:hover {
@@ -190,8 +190,8 @@
     .selected-model {
       margin: 0;
       font-size: clamp(28px, 8vw, 38px);
-      font-weight: 800;
       line-height: 1.05;
+      font-weight: 800;
       letter-spacing: -.055em;
     }
 
@@ -327,8 +327,8 @@
     }
 
     .store-footer {
-      padding: 18px 10px 4px;
       margin: 28px auto 0;
+      padding: 18px 10px 4px;
       text-align: center;
       color: #86868b;
       font-size: 13px;
@@ -401,6 +401,7 @@
           <p class="selected-label">目前選擇</p>
           <h2 id="selectedModel" class="selected-model"></h2>
         </div>
+
         <div id="priceList" class="price-list"></div>
       </section>
     </div>
@@ -522,7 +523,10 @@
 
     function isEnabled(row) {
       const value = getField(row, "enabled", true);
-      if (value === null || value === undefined || value === "") return true;
+
+      if (value === null || value === undefined || value === "") {
+        return true;
+      }
 
       return ["true", "1", "yes", "y", "on", "啟用", "顯示"]
         .includes(String(value).trim().toLowerCase());
@@ -637,10 +641,6 @@
       const isAppleScreen =
         item.groupId === "screen" && labelText.includes("蘋果原廠螢幕");
 
-      // 畫面與剪貼簿共用同一段提醒文字。
-      const note = isAppleBattery || isAppleScreen ? APPLE_NOTE : "";
-      const quote = `${modelName} ${item.label} ${price}`;
-
       const line = element("div", "price-row");
       const label = element("div", "repair-name", item.label);
       const amount = element(
@@ -650,15 +650,14 @@
       );
 
       const button = copyButtonTemplate.content.firstElementChild.cloneNode(true);
-      button.dataset.quote = note ? `${quote}\n${note}` : quote;
       button.disabled = empty;
       button.title = empty ? "此品項尚未填寫報價" : "複製報價";
       button.setAttribute("aria-label", `複製 ${modelName} ${item.label} 報價`);
 
       line.append(label, amount, button);
 
-      if (note) {
-        line.append(element("p", "price-category-note", note));
+      if (isAppleBattery || isAppleScreen) {
+        line.append(element("p", "price-category-note", APPLE_NOTE));
       }
 
       return line;
@@ -688,7 +687,16 @@
     }
 
     async function copyQuote(button) {
-      const quote = button.dataset.quote;
+      // 從被點選的報價列取值，連同這一列下方的紅字一起複製。
+      const row = button.closest(".price-row");
+      const model = selectedModel.textContent.trim();
+      const name = row.querySelector(".repair-name").textContent.trim();
+      const price = row.querySelector(".repair-price").textContent.trim();
+      const note = row.querySelector(".price-category-note")?.textContent.trim();
+
+      const lines = [`${model} ${name} ${price}`];
+      if (note) lines.push(note);
+      const quote = lines.join("\n");
 
       try {
         await navigator.clipboard.writeText(quote);
