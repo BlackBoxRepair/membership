@@ -297,7 +297,6 @@
       font-weight: 700;
     }
 
-    /* 電池提醒跟著該品項，占滿報價列的下一行。 */
     .price-row > .price-category-note {
       grid-column: 1 / -1;
       padding: 0;
@@ -511,6 +510,7 @@
 
     function buildRepairItems(rows) {
       const columns = new Set();
+
       for (const row of rows) {
         for (const key of Object.keys(row)) {
           if (!EXCLUDED_COLUMNS.has(key)) columns.add(key);
@@ -530,6 +530,7 @@
 
     function getSeriesInfo(modelName) {
       const numeric = modelName.match(/iphone\s*(\d+)/i);
+
       if (numeric) {
         const generation = Number(numeric[1]);
         return {
@@ -557,9 +558,11 @@
       allRows.forEach((row, index) => {
         const name = getModelName(row, index);
         const series = getSeriesInfo(name);
+
         if (!groups.has(series.key)) {
           groups.set(series.key, { ...series, models: [] });
         }
+
         groups.get(series.key).models.push({ name, index });
       });
 
@@ -574,7 +577,10 @@
 
         for (const model of group.models) {
           const shortName = model.name.replace(/^iPhone\s*/i, "").trim();
-          const button = element("button", "model-button", shortName || model.name);
+          const button = element(
+            "button", "model-button", shortName || model.name
+          );
+
           button.type = "button";
           button.dataset.index = String(model.index);
           button.setAttribute("aria-label", `選擇 ${model.name}`);
@@ -591,23 +597,31 @@
       const empty = isEmptyPrice(value);
       const price = formatPrice(value);
 
+      const isAppleBattery =
+        item.groupId === "battery" &&
+        item.label.replace(/\s/g, "").includes("蘋果原廠電池");
+
       const line = element("div", "price-row");
       const label = element("div", "repair-name", item.label);
-      const amount = element("div", empty ? "repair-price empty" : "repair-price", price);
+      const amount = element(
+        "div",
+        empty ? "repair-price empty" : "repair-price",
+        price
+      );
       const button = element("button", "copy-button", "複製");
 
+      // 蘋果原廠電池的報價會在第二行附上畫面中的紅字提醒。
+      const quote = `${modelName} ${item.label} ${price}`;
+      button.dataset.quote = isAppleBattery ? `${quote}\n${APPLE_NOTE}` : quote;
       button.type = "button";
       button.disabled = empty;
-      button.dataset.quote = `${modelName} ${item.label} ${price}`;
       button.setAttribute("aria-label", `複製${modelName} ${item.label}報價`);
+
       if (empty) button.title = "此品項尚未填寫報價";
 
       line.append(label, amount, button);
 
-      if (
-        item.groupId === "battery" &&
-        item.label.replace(/\s/g, "").includes("蘋果原廠電池")
-      ) {
+      if (isAppleBattery) {
         line.append(element("p", "price-category-note", APPLE_NOTE));
       }
 
@@ -634,7 +648,6 @@
 
         card.append(title, body);
 
-        // 原網頁的螢幕分類也有原廠零件提醒。
         if (group.id === "screen") {
           card.append(element("p", "price-category-note", APPLE_NOTE));
         }
@@ -649,7 +662,7 @@
       try {
         await navigator.clipboard.writeText(quote);
       } catch {
-        // 部分內建瀏覽器或本機預覽未開放 Clipboard API。
+        // 使用 textarea 保留報價與提醒之間的換行。
         const field = document.createElement("textarea");
         field.value = quote;
         field.readOnly = true;
@@ -719,7 +732,10 @@
 
     async function loadData() {
       try {
-        const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const client = window.supabase.createClient(
+          SUPABASE_URL,
+          SUPABASE_ANON_KEY
+        );
         const { data, error } = await client.from(TABLE_NAME).select("*");
         if (error) throw error;
 
@@ -728,7 +744,9 @@
 
         allRows = rows.filter(isEnabled).sort((a, b) =>
           getSortValue(a) - getSortValue(b) ||
-          String(getField(a, "model")).localeCompare(String(getField(b, "model")), "zh-Hant")
+          String(getField(a, "model")).localeCompare(
+            String(getField(b, "model")), "zh-Hant"
+          )
         );
 
         renderModelGroups();
