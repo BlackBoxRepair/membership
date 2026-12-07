@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>iPhone 同行維修報價</title>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -12,17 +12,16 @@
 
     :root {
       --bg: #f5f5f7;
-      --card: #ffffff;
+      --card: #fff;
       --text: #1d1d1f;
       --muted: #6e6e73;
       --line: #d2d2d7;
       --soft-line: #ececf0;
       --blue: #0071e3;
-      --blue-soft: rgba(0, 113, 227, 0.12);
+      --blue-soft: rgba(0, 113, 227, .1);
       --danger: #d70015;
       --radius: 26px;
-      --shadow: 0 18px 42px rgba(0, 0, 0, 0.07);
-      --shadow-strong: 0 24px 60px rgba(0, 0, 0, 0.11);
+      --shadow: 0 18px 42px rgba(0, 0, 0, .07);
     }
 
     * {
@@ -30,28 +29,28 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html,
     body {
       margin: 0;
-      padding: 0;
-      width: 100%;
-      min-height: 100%;
-      font-family: "TASA Explorer", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      overflow-x: hidden;
-    }
-
-    body {
       min-height: 100vh;
+      color: var(--text);
+      background: var(--bg);
+      font-family: "TASA Explorer", -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
       -webkit-font-smoothing: antialiased;
-      text-rendering: optimizeLegibility;
     }
 
-    input,
-    select,
     button {
-      font-family: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    [hidden] {
+      display: none !important;
     }
 
     .page {
@@ -63,174 +62,43 @@
     }
 
     .page-view {
-      display: none;
-      min-height: calc(100vh - 68px);
-    }
-
-    .page-view.active {
-      display: block;
-      animation: pageIn 0.32s ease both;
-    }
-
-    .result-header {
-      display: flex;
-      align-items: center;
-      min-height: 48px;
-      margin: 0 0 12px;
-    }
-
-    .back-button {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      min-height: 42px;
-      margin: 0;
-      padding: 8px 10px 8px 4px;
-      border: 0;
-      border-radius: 12px;
-      background: transparent;
-      color: var(--blue);
-      font-size: 15px;
-      line-height: 1;
-      font-weight: 800;
-      cursor: pointer;
-      transition: background 0.16s ease, transform 0.16s ease;
-    }
-
-    .back-button:hover {
-      background: var(--blue-soft);
-    }
-
-    .back-button:active {
-      transform: scale(0.97);
-    }
-
-    .back-icon {
-      display: inline-block;
-      font-size: 27px;
-      line-height: 0.7;
-      font-weight: 500;
-      transform: translateY(-1px);
+      animation: page-in .32s ease both;
     }
 
     .hero {
       padding: 26px 4px 18px;
       text-align: center;
-      animation: fadeUp 0.55s ease both;
     }
 
     h1 {
-      margin: 0 auto;
-      max-width: 100%;
-      font-size: clamp(24px, 6.8vw, 30px);
-      line-height: 1.1;
-      letter-spacing: -0.045em;
+      margin: 0;
+      font-size: clamp(23px, 6.8vw, 30px);
+      line-height: 1.15;
+      letter-spacing: -.045em;
       font-weight: 800;
-      color: var(--text);
-      white-space: nowrap;
     }
 
-    .dealer-card,
-    .selector-card {
-      margin: 18px 0 16px;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid rgba(210, 210, 215, 0.62);
+    .selector-card,
+    .price-panel,
+    .status {
+      background: var(--card);
+      border: 1px solid rgba(210, 210, 215, .65);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
-      padding: 18px;
-      animation: fadeUp 0.55s 0.08s ease both;
-      backdrop-filter: blur(18px);
-    }
-
-    .dealer-title {
-      margin: 0 0 8px;
-      font-size: 22px;
-      line-height: 1.15;
-      letter-spacing: -0.045em;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .dealer-desc {
-      margin: 0 0 16px;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.6;
-      font-weight: 600;
-    }
-
-    .dealer-form {
-      display: grid;
-      gap: 10px;
-    }
-
-    .dealer-input {
-      width: 100%;
-      height: 54px;
-      border-radius: 17px;
-      border: 1px solid var(--line);
-      outline: none;
-      background: #fff;
-      color: var(--text);
-      padding: 0 16px;
-      font-size: 16px;
-      font-weight: 800;
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    .dealer-input:focus {
-      border-color: var(--blue);
-      box-shadow: 0 0 0 4px var(--blue-soft);
-      transform: translateY(-1px);
-    }
-
-    .dealer-button {
-      width: 100%;
-      height: 54px;
-      border-radius: 17px;
-      border: none;
-      outline: none;
-      background: var(--blue);
-      color: #fff;
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    .dealer-button:active {
-      transform: scale(0.98);
-    }
-
-    .dealer-error {
-      display: none;
-      margin: 2px 0 0;
-      color: var(--danger);
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.5;
-    }
-
-    .dealer-card.error-shake {
-      animation: shake 0.34s ease both;
     }
 
     .selector-card {
-      display: block;
+      margin: 18px 0 16px;
+      padding: 18px;
+      animation: pop-in .46s ease both;
     }
 
-    .selector-card.unlocked {
-      display: block;
-      animation: popIn 0.46s cubic-bezier(.2, .9, .2, 1) both;
-    }
-
-    .selector-label {
-      display: block;
+    .selector-label,
+    .selected-label {
+      margin: 0 0 10px;
       color: var(--muted);
       font-size: 13px;
       font-weight: 700;
-      margin-bottom: 10px;
-      letter-spacing: -0.01em;
     }
 
     .model-groups {
@@ -239,19 +107,17 @@
     }
 
     .model-series {
+      padding: 14px;
       border: 1px solid var(--soft-line);
       border-radius: 20px;
       background: #f7f7f9;
-      padding: 14px;
     }
 
     .model-series-title {
       margin: 0 0 10px;
-      color: var(--text);
       font-size: 15px;
       line-height: 1.2;
       font-weight: 800;
-      letter-spacing: -0.025em;
     }
 
     .model-button-grid {
@@ -266,313 +132,233 @@
       padding: 10px 8px;
       border: 1px solid var(--line);
       border-radius: 14px;
-      outline: none;
       background: #fff;
       color: var(--text);
       font-size: 14px;
-      line-height: 1.2;
       font-weight: 800;
-      cursor: pointer;
-      text-align: center;
-      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+      line-height: 1.2;
     }
 
     .model-button:hover {
-      border-color: rgba(0, 113, 227, 0.42);
-    }
-
-    .model-button:active {
-      transform: scale(0.97);
+      border-color: var(--blue);
     }
 
     .model-button.active {
       background: var(--blue);
       border-color: var(--blue);
       color: #fff;
-      box-shadow: 0 7px 16px rgba(0, 113, 227, 0.2);
     }
 
-    .model-empty {
-      padding: 18px 4px 4px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 14px;
-      font-weight: 700;
+    .back-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 44px;
+      margin-bottom: 12px;
+      padding: 8px 10px 8px 4px;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--blue);
+      font-size: 15px;
+      font-weight: 800;
     }
 
-    .summary {
-      display: none;
+    .back-button:hover {
+      background: var(--blue-soft);
+    }
+
+    .back-icon {
+      font-size: 27px;
+      line-height: .8;
     }
 
     .price-panel {
-      display: none;
-      scroll-margin-top: 16px;
-      background: var(--card);
-      border: 1px solid rgba(210, 210, 215, 0.62);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
       overflow: hidden;
-      transform: translateY(18px) scale(0.96);
-      opacity: 0;
-      will-change: transform, opacity;
-    }
-
-    .price-panel.show {
-      display: block;
-      animation: popIn 0.48s cubic-bezier(.2, .9, .2, 1) both;
+      animation: pop-in .46s ease both;
     }
 
     .selected-cover {
       padding: 24px 20px 20px;
-      background:
-        radial-gradient(circle at right top, rgba(0, 113, 227, 0.08), transparent 42%),
-        #ffffff;
       border-bottom: 1px solid var(--soft-line);
+      background: radial-gradient(
+        circle at right top, rgba(0, 113, 227, .08), transparent 42%
+      ), #fff;
       text-align: center;
     }
 
-    .selected-label {
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 800;
-      margin-bottom: 8px;
-      letter-spacing: 0.04em;
-    }
-
     .selected-model {
-      font-size: clamp(28px, 8vw, 38px);
-      line-height: 1.05;
-      font-weight: 800;
-      letter-spacing: -0.055em;
       margin: 0;
-      color: var(--text);
-    }
-
-    .selected-note {
-      display: none;
+      font-size: clamp(28px, 8vw, 38px);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -.055em;
     }
 
     .price-list {
-      padding: 16px;
       display: grid;
       gap: 14px;
-      background: #f5f5f7;
+      padding: 16px;
+      background: var(--bg);
     }
 
     .price-category-card {
-      background: #ffffff;
-      border: 1px solid rgba(210, 210, 215, 0.72);
-      border-radius: 22px;
+      min-width: 0;
       overflow: hidden;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.045);
-      opacity: 0;
-      transform: translateY(10px);
-      animation: rowUp 0.42s ease both;
-    }
-
-    .price-category-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 16px 16px 6px;
+      border: 1px solid rgba(210, 210, 215, .72);
+      border-radius: 22px;
+      background: var(--card);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, .045);
+      animation: row-up .42s ease both;
     }
 
     .price-category-title {
       margin: 0;
-      color: var(--text);
+      padding: 16px 16px 6px;
       font-size: 18px;
-      line-height: 1.2;
       font-weight: 800;
-      letter-spacing: -0.04em;
+      letter-spacing: -.04em;
     }
 
     .price-category-body {
       padding: 0 16px 2px;
     }
 
-    .price-category-note {
-      margin: 0;
-      padding: 0 16px 16px;
-      color: #d70015;
-      font-size: 12px;
-      line-height: 1.6;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
     .price-row {
       display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 14px;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      column-gap: 8px;
+      row-gap: 6px;
       align-items: center;
-      padding: 15px 0;
+      padding: 13px 0;
       border-bottom: 1px solid var(--soft-line);
-      opacity: 0;
-      transform: translateY(10px);
-      animation: rowUp 0.42s ease both;
     }
 
     .price-row:last-child {
-      border-bottom: none;
-    }
-
-    .price-row.empty-row {
-      grid-template-columns: 1fr;
-      color: #a1a1a6;
-      font-size: 14px;
-      font-weight: 700;
-      line-height: 1.5;
+      border-bottom: 0;
     }
 
     .repair-name {
-      color: var(--text);
+      min-width: 0;
       font-size: 15px;
       font-weight: 700;
-      letter-spacing: -0.02em;
-      word-break: break-word;
+      overflow-wrap: anywhere;
     }
 
     .repair-price {
-      color: var(--text);
+      max-width: 9em;
       font-size: 16px;
       font-weight: 800;
-      white-space: nowrap;
-      letter-spacing: -0.02em;
+      text-align: right;
+      overflow-wrap: anywhere;
     }
 
-    .repair-price.empty {
+    .repair-price.empty,
+    .empty-row {
+      color: #86868b;
+    }
+
+    .empty-row {
+      padding: 14px 0;
+      font-size: 14px;
+    }
+
+    .copy-button {
+      min-height: 34px;
+      padding: 6px 9px;
+      border: 1px solid #d2d2d7;
+      border-radius: 9px;
+      background: #fff;
+      color: var(--blue);
+      font-size: 13px;
+      line-height: 1.2;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .copy-button:hover:not(:disabled),
+    .copy-button.copied {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+    }
+
+    .copy-button:disabled {
       color: #a1a1a6;
+      border-color: var(--soft-line);
+      cursor: default;
+    }
+
+    .price-category-note {
+      margin: 0;
+      padding: 0 16px 16px;
+      color: var(--danger);
+      font-size: 12px;
+      line-height: 1.6;
+      font-weight: 700;
+    }
+
+    /* 電池提醒跟著該品項，占滿報價列的下一行。 */
+    .price-row > .price-category-note {
+      grid-column: 1 / -1;
+      padding: 0;
     }
 
     .status {
-      display: none;
-      padding: 36px 22px;
-      text-align: center;
+      margin-top: 16px;
+      padding: 28px 18px;
       color: var(--muted);
-      background: #ffffff;
-      border-radius: var(--radius);
-      border: 1px solid rgba(210, 210, 215, 0.62);
-      box-shadow: var(--shadow);
+      text-align: center;
       font-size: 14px;
       line-height: 1.7;
-      animation: fadeUp 0.46s 0.14s ease both;
-    }
-
-    .status.show {
-      display: block;
     }
 
     .status.error {
       color: var(--danger);
-      border-color: rgba(215, 0, 21, 0.18);
       background: #fffafa;
     }
 
     .store-footer {
-      margin: 28px auto 0;
       padding: 18px 10px 4px;
+      margin: 28px auto 0;
       text-align: center;
       color: #86868b;
       font-size: 13px;
       font-weight: 700;
-      letter-spacing: -0.01em;
-      animation: fadeUp 0.55s 0.18s ease both;
     }
 
-    @keyframes pageIn {
-      from {
-        opacity: 0;
-        transform: translateX(12px);
-      }
-      to {
-        opacity: 1;
-        transform: translateX(0);
-      }
+    @keyframes page-in {
+      from { opacity: 0; transform: translateX(12px); }
+      to { opacity: 1; transform: translateX(0); }
     }
 
-    @keyframes fadeUp {
-      from {
-        opacity: 0;
-        transform: translateY(14px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    @keyframes pop-in {
+      from { opacity: 0; transform: translateY(16px) scale(.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    @keyframes popIn {
-      0% {
-        opacity: 0;
-        transform: translateY(22px) scale(0.94);
-        box-shadow: var(--shadow);
-      }
-      70% {
-        opacity: 1;
-        transform: translateY(-3px) scale(1.012);
-        box-shadow: var(--shadow-strong);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-        box-shadow: var(--shadow);
-      }
-    }
-
-    @keyframes rowUp {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-8px); }
-      40% { transform: translateX(7px); }
-      60% { transform: translateX(-5px); }
-      80% { transform: translateX(4px); }
+    @keyframes row-up {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     @media (min-width: 768px) {
       body {
-        background:
-          radial-gradient(circle at top, rgba(255,255,255,0.85), transparent 32%),
-          var(--bg);
+        background: radial-gradient(circle at top, #fff, transparent 32%), var(--bg);
       }
 
-      .page {
-        padding-top: 42px;
-      }
+      .page { padding-top: 42px; }
     }
 
     @media (max-width: 390px) {
-      h1 {
-        font-size: 23px;
-      }
-
-      .repair-name {
-        font-size: 14px;
-      }
-
-      .repair-price {
-        font-size: 15px;
-      }
+      .repair-name { font-size: 14px; }
+      .repair-price { font-size: 15px; }
+      .price-row { column-gap: 6px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        scroll-behavior: auto !important;
-        transition-duration: 0.01ms !important;
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
       }
     }
   </style>
@@ -580,50 +366,38 @@
 
 <body>
   <main class="page">
-    <div id="selectionPage" class="page-view active">
-      <section class="hero">
+    <div id="selectionPage" class="page-view">
+      <header class="hero">
         <h1>iPhone 同行維修報價</h1>
-      </section>
+      </header>
 
-      <section id="selectorCard" class="selector-card">
-        <div class="selector-label">選擇 iPhone 型號</div>
+      <section class="selector-card">
+        <p class="selector-label">選擇 iPhone 型號</p>
         <div id="modelGroups" class="model-groups"></div>
       </section>
 
-      <div class="summary">
-        <div id="resultCount">正在讀取資料...</div>
-        <div id="updatedAt">資料來源：competitor_iphone_price_matrix</div>
-      </div>
-
-      <section id="statusBox" class="status">資料載入中...</section>
-
-      <footer class="store-footer">
-        黑盒子維修中心-沙鹿站前店
-      </footer>
+      <section id="statusBox" class="status" role="status">
+        資料載入中...
+      </section>
     </div>
 
-    <div id="resultPage" class="page-view">
-      <div class="result-header">
-        <button id="backToModels" class="back-button" type="button" aria-label="返回選擇型號">
-          <span class="back-icon" aria-hidden="true">‹</span>
-          <span>返回選擇型號</span>
-        </button>
-      </div>
+    <div id="resultPage" class="page-view" hidden>
+      <button id="backToModels" class="back-button" type="button">
+        <span class="back-icon" aria-hidden="true">‹</span>
+        返回選擇型號
+      </button>
 
-      <section id="pricePanel" class="price-panel">
+      <section class="price-panel">
         <div class="selected-cover">
-          <div class="selected-label">目前選擇</div>
-          <h2 id="selectedModel" class="selected-model">請選擇型號</h2>
-          <p id="selectedNote" class="selected-note"></p>
+          <p class="selected-label">目前選擇</p>
+          <h2 id="selectedModel" class="selected-model"></h2>
         </div>
 
         <div id="priceList" class="price-list"></div>
       </section>
-
-      <footer class="store-footer">
-        黑盒子維修中心-沙鹿站前店
-      </footer>
     </div>
+
+    <footer class="store-footer">黑盒子維修中心-沙鹿站前店</footer>
   </main>
 
   <script>
@@ -631,83 +405,44 @@
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhreWdlcXR4dHZuc2x5cm1maXV4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcwMTY2MDUsImV4cCI6MjA5MjU5MjYwNX0.VY_XEmXpuiKaYiIH2H57gMTozaZtEDiqvaBSZ9A6kfQ";
     const TABLE_NAME = "competitor_iphone_price_matrix";
 
-    /*
-      是否把「電池-蘋果原廠電池」顯示成「蘋果原廠電池」
-      false = 直接顯示 Supabase 欄位名稱
-      true = 自動拿掉第一個 "-" 前面的分類
-    */
-    const STRIP_CATEGORY_PREFIX = true;
+    const APPLE_NOTE =
+      "更換 [蘋果原廠零件] 需關閉尋找，或提供蘋果帳號密碼";
 
-    /*
-      這裡是非報價欄位的對照表。
-      程式會自動排除這些欄位，不會把它們顯示成維修項目。
-    */
     const FIELD_ALIASES = {
-      id: [
-        "編號",
-        "id"
-      ],
+      id: ["編號", "id"],
       model: [
-        "型號",
-        "model",
-        "iphone_model",
-        "phone_model",
-        "model_name",
-        "phone_name",
-        "device_model"
+        "型號", "model", "iphone_model", "phone_model",
+        "model_name", "phone_name", "device_model"
       ],
       enabled: [
-        "是否啟用",
-        "is_enabled",
-        "is_active",
-        "enabled",
-        "active",
-        "status",
-        "visible"
+        "是否啟用", "is_enabled", "is_active",
+        "enabled", "active", "status", "visible"
       ],
-      sort: [
-        "排序",
-        "sort_order",
-        "display_order",
-        "sort",
-        "order",
-        "position"
-      ]
+      sort: ["排序", "sort_order", "display_order", "sort", "order", "position"]
     };
 
-    const EXTRA_EXCLUDED_COLUMNS = [
-      "created_at",
-      "updated_at",
-      "createdAt",
-      "updatedAt",
-      "deleted_at",
-      "deletedAt",
-      "建立時間",
-      "更新時間",
-      "刪除時間",
-      "備註",
-      "note",
-      "notes",
-      "remark",
-      "remarks",
-      "description",
-      "說明"
-    ];
+    const EXCLUDED_COLUMNS = new Set([
+      ...Object.values(FIELD_ALIASES).flat(),
+      "created_at", "updated_at", "createdAt", "updatedAt",
+      "deleted_at", "deletedAt", "建立時間", "更新時間", "刪除時間",
+      "備註", "note", "notes", "remark", "remarks", "description", "說明"
+    ]);
 
     const PRICE_GROUPS = [
       {
         id: "battery",
         title: "電池",
         emptyText: "目前沒有電池報價欄位",
-        keywords: ["電池", "battery"],
-        note: "更換 [蘋果原廠零件] 需關閉尋找，或提供蘋果帳號密碼"
+        keywords: ["電池", "battery"]
       },
       {
         id: "screen",
         title: "螢幕",
         emptyText: "目前沒有螢幕報價欄位",
-        keywords: ["螢幕", "屏幕", "面板", "總成", "觸控", "display", "screen", "lcd", "oled"],
-        note: "更換 [蘋果原廠零件] 需關閉尋找，或提供蘋果帳號密碼"
+        keywords: [
+          "螢幕", "屏幕", "面板", "總成", "觸控",
+          "display", "screen", "lcd", "oled"
+        ]
       },
       {
         id: "other",
@@ -717,108 +452,49 @@
       }
     ];
 
-    let allRows = [];
-    let repairItems = [];
-    let hasLoadedData = false;
-    let selectedModelIndex = null;
-
-    const selectorCard = document.getElementById("selectorCard");
     const selectionPage = document.getElementById("selectionPage");
     const resultPage = document.getElementById("resultPage");
-    const backToModels = document.getElementById("backToModels");
-
     const modelGroups = document.getElementById("modelGroups");
-    const statusBox = document.getElementById("statusBox");
-    const pricePanel = document.getElementById("pricePanel");
-    const resultCount = document.getElementById("resultCount");
-    const updatedAt = document.getElementById("updatedAt");
     const selectedModel = document.getElementById("selectedModel");
-    const selectedNote = document.getElementById("selectedNote");
+    const statusBox = document.getElementById("statusBox");
     const priceList = document.getElementById("priceList");
+    const backButton = document.getElementById("backToModels");
 
-    const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let allRows = [];
+    let repairItems = [];
+    let activeModelButton = null;
+    const feedbackTimers = new WeakMap();
 
-    function escapeHtml(value) {
-      return String(value ?? "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
+    function element(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
     }
 
-    function getValue(row, keys, fallback = "") {
-      for (const key of keys) {
+    function getField(row, field, fallback = "") {
+      for (const key of FIELD_ALIASES[field]) {
         if (Object.prototype.hasOwnProperty.call(row, key)) {
           return row[key];
         }
       }
-
       return fallback;
     }
 
-    function getField(row, fieldName, fallback = "") {
-      return getValue(row, FIELD_ALIASES[fieldName] || [fieldName], fallback);
+    function getModelName(row, index) {
+      return String(getField(row, "model") || `未命名型號 ${index + 1}`);
     }
 
-    function getExcludedColumnNames() {
-      const names = [];
-
-      Object.values(FIELD_ALIASES).forEach((aliases) => {
-        aliases.forEach((name) => names.push(name));
-      });
-
-      EXTRA_EXCLUDED_COLUMNS.forEach((name) => names.push(name));
-
-      return new Set(names);
+    function getSortValue(row) {
+      const number = Number(getField(row, "sort", 999999));
+      return Number.isNaN(number) ? 999999 : number;
     }
 
-    function formatRepairLabel(columnName) {
-      if (!STRIP_CATEGORY_PREFIX) {
-        return columnName;
-      }
-
-      if (!columnName.includes("-")) {
-        return columnName;
-      }
-
-      return columnName.split("-").slice(1).join("-");
-    }
-
-    function buildRepairItemsFromRows(rows) {
-      const excludedColumns = getExcludedColumnNames();
-      const columns = [];
-
-      rows.forEach((row) => {
-        Object.keys(row).forEach((columnName) => {
-          if (excludedColumns.has(columnName)) return;
-          if (columns.includes(columnName)) return;
-
-          columns.push(columnName);
-        });
-      });
-
-      repairItems = columns.map((columnName) => {
-        return {
-          label: formatRepairLabel(columnName),
-          key: columnName
-        };
-      });
-    }
-
-    function isTrueValue(value) {
-      if (value === true) return true;
-      if (value === 1) return true;
-      if (value === "1") return true;
-
-      const normalized = String(value).trim().toLowerCase();
-
-      return normalized === "true" ||
-        normalized === "yes" ||
-        normalized === "y" ||
-        normalized === "on" ||
-        normalized === "啟用" ||
-        normalized === "顯示";
+    function isEnabled(row) {
+      const value = getField(row, "enabled", true);
+      if (value === null || value === undefined || value === "") return true;
+      return ["true", "1", "yes", "y", "on", "啟用", "顯示"]
+        .includes(String(value).trim().toLowerCase());
     }
 
     function isEmptyPrice(value) {
@@ -827,128 +503,35 @@
 
     function formatPrice(value) {
       if (isEmptyPrice(value)) return "—";
-
-      const numberValue = Number(value);
-
-      if (!Number.isNaN(numberValue)) {
-        return "$" + numberValue.toLocaleString("zh-TW");
-      }
-
-      return String(value);
+      const number = Number(value);
+      return Number.isNaN(number)
+        ? String(value)
+        : "$" + number.toLocaleString("zh-TW");
     }
 
-    function getRepairPrice(row, item) {
-      return row[item.key];
-    }
-
-    function countAvailablePrices(row) {
-      return repairItems.filter((item) => !isEmptyPrice(getRepairPrice(row, item))).length;
-    }
-
-    function getItemSearchText(item) {
-      return `${item.key} ${item.label}`.toLowerCase();
-    }
-
-    function matchesGroup(item, group) {
-      if (!group.keywords || group.keywords.length === 0) return false;
-
-      const searchText = getItemSearchText(item);
-      return group.keywords.some((keyword) => searchText.includes(String(keyword).toLowerCase()));
-    }
-
-    function getGroupedRepairItems() {
-      const batteryGroup = PRICE_GROUPS.find((group) => group.id === "battery");
-      const screenGroup = PRICE_GROUPS.find((group) => group.id === "screen");
-
-      const grouped = PRICE_GROUPS.map((group) => {
-        return {
-          ...group,
-          items: []
-        };
-      });
-
-      repairItems.forEach((item) => {
-        if (matchesGroup(item, batteryGroup)) {
-          grouped.find((group) => group.id === "battery").items.push(item);
-          return;
+    function buildRepairItems(rows) {
+      const columns = new Set();
+      for (const row of rows) {
+        for (const key of Object.keys(row)) {
+          if (!EXCLUDED_COLUMNS.has(key)) columns.add(key);
         }
+      }
 
-        if (matchesGroup(item, screenGroup)) {
-          grouped.find((group) => group.id === "screen").items.push(item);
-          return;
-        }
+      return Array.from(columns, key => {
+        const label = key.slice(key.indexOf("-") + 1);
+        const searchText = `${key} ${label}`.toLowerCase();
+        const group = PRICE_GROUPS.find(candidate =>
+          candidate.keywords.some(keyword => searchText.includes(keyword))
+        );
 
-        grouped.find((group) => group.id === "other").items.push(item);
+        return { key, label, groupId: group ? group.id : "other" };
       });
-
-      return grouped;
-    }
-
-    function countGroupAvailablePrices(row, items) {
-      return items.filter((item) => !isEmptyPrice(getRepairPrice(row, item))).length;
-    }
-
-    function renderPriceRows(row, group, groupIndex) {
-      if (!group.items || group.items.length === 0) {
-        return `
-          <div class="price-row empty-row" style="animation-delay:${140 + groupIndex * 90}ms">
-            ${escapeHtml(group.emptyText)}
-          </div>
-        `;
-      }
-
-      return group.items.map((item, itemIndex) => {
-        const value = getRepairPrice(row, item);
-        const emptyClass = isEmptyPrice(value) ? " empty" : "";
-        const delay = 140 + groupIndex * 90 + itemIndex * 35;
-
-        return `
-          <div class="price-row" style="animation-delay:${delay}ms">
-            <div class="repair-name">${escapeHtml(item.label)}</div>
-            <div class="repair-price${emptyClass}">${escapeHtml(formatPrice(value))}</div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderPriceGroupCard(row, group, groupIndex) {
-      const cardDelay = 80 + groupIndex * 70;
-
-      return `
-        <section class="price-category-card" style="animation-delay:${cardDelay}ms">
-          <div class="price-category-header">
-            <h3 class="price-category-title">${escapeHtml(group.title)}</h3>
-          </div>
-          <div class="price-category-body">
-            ${renderPriceRows(row, group, groupIndex)}
-          </div>
-          ${group.note ? `<p class="price-category-note">${escapeHtml(group.note)}</p>` : ""}
-        </section>
-      `;
-    }
-
-    function getModelName(row, index = 0) {
-      return getField(row, "model") || `未命名型號 ${index + 1}`;
-    }
-
-    function getSortValue(row) {
-      const value = getField(row, "sort", 999999);
-      const numberValue = Number(value);
-
-      if (Number.isNaN(numberValue)) {
-        return 999999;
-      }
-
-      return numberValue;
     }
 
     function getSeriesInfo(modelName) {
-      const name = String(modelName || "").trim();
-
-      // iPhone 17 / 16 / 15 / 14 ... 數字世代自動分在同一系列
-      const numericMatch = name.match(/iphone\s*(\d+)/i);
-      if (numericMatch) {
-        const generation = Number(numericMatch[1]);
+      const numeric = modelName.match(/iphone\s*(\d+)/i);
+      if (numeric) {
+        const generation = Number(numeric[1]);
         return {
           key: `numeric-${generation}`,
           title: `iPhone ${generation} 系列`,
@@ -956,260 +539,211 @@
         };
       }
 
-      // X 世代：iPhone X / XR / XS / XS Max
-      if (/iphone\s*(x|xr|xs)/i.test(name)) {
-        return { key: "iphone-x", title: "iPhone X 系列", order: 2000 };
+      if (/iphone\s*x/i.test(modelName)) {
+        return { key: "x", title: "iPhone X 系列", order: 2000 };
       }
 
-      // SE 世代
-      if (/iphone\s*se/i.test(name)) {
-        return { key: "iphone-se", title: "iPhone SE 系列", order: 3000 };
+      if (/iphone\s*se/i.test(modelName)) {
+        return { key: "se", title: "iPhone SE 系列", order: 3000 };
       }
 
-      // 其他未符合規則的型號仍會顯示
-      return { key: `other-${name}`, title: "其他型號", order: 9999 };
+      return { key: `other-${modelName}`, title: "其他型號", order: 9999 };
     }
 
-    function getShortModelName(modelName) {
-      const name = String(modelName || "").trim();
-      return name.replace(/^iPhone\s*/i, "").trim() || name;
-    }
-
-    function buildModelGroups() {
-      modelGroups.innerHTML = "";
-      selectedModelIndex = null;
-
-      if (allRows.length === 0) {
-        modelGroups.innerHTML = `<div class="model-empty">目前沒有可選擇的型號</div>`;
-        return;
-      }
-
-      const groupedMap = new Map();
+    function renderModelGroups() {
+      modelGroups.replaceChildren();
+      const groups = new Map();
 
       allRows.forEach((row, index) => {
-        const modelName = getModelName(row, index);
-        const series = getSeriesInfo(modelName);
+        const name = getModelName(row, index);
+        const series = getSeriesInfo(name);
+        if (!groups.has(series.key)) {
+          groups.set(series.key, { ...series, models: [] });
+        }
+        groups.get(series.key).models.push({ name, index });
+      });
 
-        if (!groupedMap.has(series.key)) {
-          groupedMap.set(series.key, { ...series, models: [] });
+      const sorted = Array.from(groups.values()).sort((a, b) =>
+        a.order - b.order || a.title.localeCompare(b.title, "zh-Hant")
+      );
+
+      for (const group of sorted) {
+        const section = element("section", "model-series");
+        const title = element("h3", "model-series-title", group.title);
+        const grid = element("div", "model-button-grid");
+
+        for (const model of group.models) {
+          const shortName = model.name.replace(/^iPhone\s*/i, "").trim();
+          const button = element("button", "model-button", shortName || model.name);
+          button.type = "button";
+          button.dataset.index = String(model.index);
+          button.setAttribute("aria-label", `選擇 ${model.name}`);
+          grid.append(button);
         }
 
-        groupedMap.get(series.key).models.push({
-          index,
-          name: modelName,
-          sort: getSortValue(row)
-        });
-      });
-
-      const groups = Array.from(groupedMap.values()).sort((a, b) => {
-        if (a.order !== b.order) return a.order - b.order;
-        return a.title.localeCompare(b.title, "zh-Hant");
-      });
-
-      modelGroups.innerHTML = groups.map((group) => {
-        group.models.sort((a, b) => {
-          if (a.sort !== b.sort) return a.sort - b.sort;
-          return a.name.localeCompare(b.name, "zh-Hant");
-        });
-
-        const buttons = group.models.map((model) => {
-          const buttonText = getShortModelName(model.name);
-          return `
-            <button
-              type="button"
-              class="model-button"
-              data-model-index="${model.index}"
-              aria-label="選擇 ${escapeHtml(model.name)}"
-            >
-              ${escapeHtml(buttonText)}
-            </button>
-          `;
-        }).join("");
-
-        return `
-          <section class="model-series">
-            <h3 class="model-series-title">${escapeHtml(group.title)}</h3>
-            <div class="model-button-grid">${buttons}</div>
-          </section>
-        `;
-      }).join("");
+        section.append(title, grid);
+        modelGroups.append(section);
+      }
     }
 
-    function showSelectionPage() {
-      resultPage.classList.remove("active");
-      selectionPage.classList.add("active");
-      window.scrollTo({ top: 0, behavior: "auto" });
-    }
+    function createPriceRow(row, modelName, item) {
+      const value = row[item.key];
+      const empty = isEmptyPrice(value);
+      const price = formatPrice(value);
 
-    function showResultPage() {
-      selectionPage.classList.remove("active");
-      resultPage.classList.add("active");
-      window.scrollTo({ top: 0, behavior: "auto" });
-    }
+      const line = element("div", "price-row");
+      const label = element("div", "repair-name", item.label);
+      const amount = element("div", empty ? "repair-price empty" : "repair-price", price);
+      const button = element("button", "copy-button", "複製");
 
-    function selectModel(index, button) {
-      selectedModelIndex = Number(index);
+      button.type = "button";
+      button.disabled = empty;
+      button.dataset.quote = `${modelName} ${item.label} ${price}`;
+      button.setAttribute("aria-label", `複製${modelName} ${item.label}報價`);
+      if (empty) button.title = "此品項尚未填寫報價";
 
-      modelGroups.querySelectorAll(".model-button").forEach((item) => {
-        item.classList.toggle("active", item === button);
-      });
+      line.append(label, amount, button);
 
-      renderSelectedPrice();
-      showResultPage();
-    }
-
-    function showStatus(message, isError = false) {
-      statusBox.className = isError ? "status show error" : "status show";
-      statusBox.textContent = message;
-    }
-
-    function hideStatus() {
-      statusBox.classList.remove("show");
-      statusBox.style.display = "none";
-    }
-
-    function showPricePanel() {
-      pricePanel.style.display = "block";
-      pricePanel.classList.remove("show");
-
-      void pricePanel.offsetWidth;
-
-      requestAnimationFrame(() => {
-        pricePanel.classList.add("show");
-      });
-    }
-
-    function renderSelectedPrice() {
-      const selectedIndex = selectedModelIndex;
-      const row = selectedIndex === null ? null : allRows[selectedIndex];
-
-      if (!row || Number.isNaN(selectedIndex)) {
-        pricePanel.classList.remove("show");
-        pricePanel.style.display = "none";
-        statusBox.style.display = "block";
-        showStatus("請先選擇 iPhone 型號查看報價。");
-        return;
+      if (
+        item.groupId === "battery" &&
+        item.label.replace(/\s/g, "").includes("蘋果原廠電池")
+      ) {
+        line.append(element("p", "price-category-note", APPLE_NOTE));
       }
 
-      hideStatus();
-
-      selectedModel.textContent = getModelName(row, selectedIndex);
-
-      const availableCount = countAvailablePrices(row);
-      selectedNote.textContent = availableCount > 0
-        ? `目前共有 ${availableCount} 個維修項目有填寫價格。`
-        : "這個型號目前尚未填寫任何維修價格。";
-
-      const groupedRepairItems = getGroupedRepairItems();
-
-      priceList.innerHTML = groupedRepairItems
-        .map((group, groupIndex) => renderPriceGroupCard(row, group, groupIndex))
-        .join("");
-
-      showPricePanel();
+      return line;
     }
 
-    async function loadData() {
+    function renderPrices(row, modelName) {
+      selectedModel.textContent = modelName;
+      priceList.replaceChildren();
+
+      for (const group of PRICE_GROUPS) {
+        const card = element("section", "price-category-card");
+        const title = element("h3", "price-category-title", group.title);
+        const body = element("div", "price-category-body");
+        const items = repairItems.filter(item => item.groupId === group.id);
+
+        if (items.length === 0) {
+          body.append(element("div", "empty-row", group.emptyText));
+        }
+
+        for (const item of items) {
+          body.append(createPriceRow(row, modelName, item));
+        }
+
+        card.append(title, body);
+
+        // 原網頁的螢幕分類也有原廠零件提醒。
+        if (group.id === "screen") {
+          card.append(element("p", "price-category-note", APPLE_NOTE));
+        }
+
+        priceList.append(card);
+      }
+    }
+
+    async function copyQuote(button) {
+      const quote = button.dataset.quote;
+
       try {
-        statusBox.style.display = "block";
-        showStatus("資料載入中...");
-        pricePanel.classList.remove("show");
-        pricePanel.style.display = "none";
-        resultCount.textContent = "正在讀取資料...";
-        modelGroups.innerHTML = `<div class="model-empty">資料載入中...</div>`;
-        selectedModelIndex = null;
+        await navigator.clipboard.writeText(quote);
+      } catch {
+        // 部分內建瀏覽器或本機預覽未開放 Clipboard API。
+        const field = document.createElement("textarea");
+        field.value = quote;
+        field.readOnly = true;
+        field.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+        document.body.append(field);
 
-        const { data, error } = await client
-          .from(TABLE_NAME)
-          .select("*");
+        let copied = false;
+        try {
+          field.focus();
+          field.select();
+          field.setSelectionRange(0, field.value.length);
+          copied = document.execCommand("copy");
+        } catch {
+          copied = false;
+        } finally {
+          field.remove();
+          button.focus({ preventScroll: true });
+        }
 
-        if (error) throw error;
-
-        const rawRows = Array.isArray(data) ? data : [];
-
-        buildRepairItemsFromRows(rawRows);
-
-        allRows = rawRows
-          .filter((row) => {
-            const enabledValue = getField(row, "enabled", true);
-
-            if (enabledValue === "" || enabledValue === null || enabledValue === undefined) {
-              return true;
-            }
-
-            return isTrueValue(enabledValue);
-          })
-          .sort((a, b) => {
-            const sortA = getSortValue(a);
-            const sortB = getSortValue(b);
-
-            if (sortA !== sortB) {
-              return sortA - sortB;
-            }
-
-            return String(getField(a, "model")).localeCompare(
-              String(getField(b, "model")),
-              "zh-Hant"
-            );
-          });
-
-        hasLoadedData = true;
-
-        const now = new Date();
-        updatedAt.textContent = "最後更新：" + now.toLocaleString("zh-TW", {
-          year: "numeric",
-          month: "2-digit",
-          day: "2-digit",
-          hour: "2-digit",
-          minute: "2-digit"
-        });
-
-        resultCount.innerHTML = `共讀取 <strong>${allRows.length}</strong> 筆型號資料`;
-
-        buildModelGroups();
-
-        if (allRows.length === 0) {
-          showStatus("目前資料表沒有可顯示的報價資料。");
-          pricePanel.style.display = "none";
+        if (!copied) {
+          window.prompt("請複製這筆報價", quote);
           return;
         }
-
-        showStatus("請先選擇 iPhone 型號查看報價。");
-        pricePanel.style.display = "none";
-
-      } catch (error) {
-        console.error(error);
-
-        modelGroups.innerHTML = `<div class="model-empty">型號讀取失敗</div>`;
-        selectedModelIndex = null;
-
-        pricePanel.classList.remove("show");
-        pricePanel.style.display = "none";
-        statusBox.style.display = "block";
-        statusBox.className = "status show error";
-        statusBox.innerHTML = `
-          <strong>資料讀取失敗</strong><br />
-          ${escapeHtml(error.message || "請確認 Supabase Key、RLS 權限與資料表名稱是否正確。")}
-        `;
-
-        resultCount.textContent = "無法讀取資料";
       }
+
+      clearTimeout(feedbackTimers.get(button));
+      button.textContent = "已複製";
+      button.classList.add("copied");
+
+      feedbackTimers.set(button, setTimeout(() => {
+        button.textContent = "複製";
+        button.classList.remove("copied");
+        feedbackTimers.delete(button);
+      }, 1500));
     }
 
-    modelGroups.addEventListener("click", (event) => {
+    modelGroups.addEventListener("click", event => {
       const button = event.target.closest(".model-button");
       if (!button) return;
 
-      selectModel(button.dataset.modelIndex, button);
+      const index = Number(button.dataset.index);
+      const row = allRows[index];
+      if (!row) return;
+
+      activeModelButton?.classList.remove("active");
+      activeModelButton = button;
+      button.classList.add("active");
+
+      renderPrices(row, getModelName(row, index));
+      selectionPage.hidden = true;
+      resultPage.hidden = false;
+      window.scrollTo(0, 0);
+      backButton.focus({ preventScroll: true });
     });
 
-    backToModels.addEventListener("click", () => {
-      showSelectionPage();
+    priceList.addEventListener("click", event => {
+      const button = event.target.closest(".copy-button");
+      if (button && !button.disabled) copyQuote(button);
     });
 
+    backButton.addEventListener("click", () => {
+      resultPage.hidden = true;
+      selectionPage.hidden = false;
+      activeModelButton?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    });
 
-    // 免驗證：進入頁面後直接載入型號與報價資料
-    selectorCard.classList.add("unlocked");
+    async function loadData() {
+      try {
+        const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const { data, error } = await client.from(TABLE_NAME).select("*");
+        if (error) throw error;
+
+        const rows = Array.isArray(data) ? data : [];
+        repairItems = buildRepairItems(rows);
+
+        allRows = rows.filter(isEnabled).sort((a, b) =>
+          getSortValue(a) - getSortValue(b) ||
+          String(getField(a, "model")).localeCompare(String(getField(b, "model")), "zh-Hant")
+        );
+
+        renderModelGroups();
+
+        statusBox.textContent = allRows.length
+          ? "請先選擇 iPhone 型號查看報價。"
+          : "目前資料表沒有可顯示的報價資料。";
+      } catch (error) {
+        console.error(error);
+        statusBox.classList.add("error");
+        statusBox.textContent = "資料讀取失敗：" +
+          (error.message || "請確認網路連線與資料表讀取權限。");
+      }
+    }
+
     loadData();
   </script>
 </body>
