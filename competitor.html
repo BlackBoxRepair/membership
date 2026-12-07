@@ -266,7 +266,7 @@
     .copy-button {
       min-height: 34px;
       padding: 6px 9px;
-      border: 1px solid #d2d2d7;
+      border: 1px solid var(--line);
       border-radius: 9px;
       background: #fff;
       color: var(--blue);
@@ -288,18 +288,14 @@
       cursor: default;
     }
 
+    /* 提醒屬於該品項，獨占報價下方一整行。 */
     .price-category-note {
+      grid-column: 1 / -1;
       margin: 0;
-      padding: 0 16px 16px;
       color: var(--danger);
       font-size: 12px;
       line-height: 1.6;
       font-weight: 700;
-    }
-
-    .price-row > .price-category-note {
-      grid-column: 1 / -1;
-      padding: 0;
     }
 
     .status {
@@ -391,7 +387,6 @@
           <p class="selected-label">目前選擇</p>
           <h2 id="selectedModel" class="selected-model"></h2>
         </div>
-
         <div id="priceList" class="price-list"></div>
       </section>
     </div>
@@ -596,10 +591,13 @@
       const value = row[item.key];
       const empty = isEmptyPrice(value);
       const price = formatPrice(value);
+      const labelText = item.label.replace(/\s/g, "");
 
       const isAppleBattery =
-        item.groupId === "battery" &&
-        item.label.replace(/\s/g, "").includes("蘋果原廠電池");
+        item.groupId === "battery" && labelText.includes("蘋果原廠電池");
+
+      const isAppleScreen =
+        item.groupId === "screen" && labelText.includes("蘋果原廠螢幕");
 
       const line = element("div", "price-row");
       const label = element("div", "repair-name", item.label);
@@ -610,8 +608,9 @@
       );
       const button = element("button", "copy-button", "複製");
 
-      // 蘋果原廠電池的報價會在第二行附上畫面中的紅字提醒。
       const quote = `${modelName} ${item.label} ${price}`;
+
+      // 原廠電池複製兩行：第一行報價，第二行原廠零件提醒。
       button.dataset.quote = isAppleBattery ? `${quote}\n${APPLE_NOTE}` : quote;
       button.type = "button";
       button.disabled = empty;
@@ -621,7 +620,8 @@
 
       line.append(label, amount, button);
 
-      if (isAppleBattery) {
+      // 紅字直接放在原廠品項的報價列內，位於下一個品項之前。
+      if (isAppleBattery || isAppleScreen) {
         line.append(element("p", "price-category-note", APPLE_NOTE));
       }
 
@@ -647,11 +647,6 @@
         }
 
         card.append(title, body);
-
-        if (group.id === "screen") {
-          card.append(element("p", "price-category-note", APPLE_NOTE));
-        }
-
         priceList.append(card);
       }
     }
@@ -662,7 +657,6 @@
       try {
         await navigator.clipboard.writeText(quote);
       } catch {
-        // 使用 textarea 保留報價與提醒之間的換行。
         const field = document.createElement("textarea");
         field.value = quote;
         field.readOnly = true;
