@@ -32,8 +32,8 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background: var(--bg);
       color: var(--text);
+      background: var(--bg);
       font-family: "TASA Explorer", -apple-system, BlinkMacSystemFont,
         "Segoe UI", sans-serif;
       -webkit-font-smoothing: antialiased;
@@ -212,9 +212,16 @@
       animation: row-up .42s ease both;
     }
 
+    .price-category-header {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      padding: 14px 16px 4px;
+    }
+
     .price-category-title {
       margin: 0;
-      padding: 16px 16px 6px;
       font-size: 18px;
       font-weight: 800;
       letter-spacing: -.04em;
@@ -226,12 +233,16 @@
 
     .price-row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto auto;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
       column-gap: 8px;
       row-gap: 6px;
-      align-items: center;
-      padding: 13px 0;
+      padding: 14px 0;
       border-bottom: 1px solid var(--soft-line);
+    }
+
+    .price-row.with-copy {
+      grid-template-columns: minmax(0, 1fr) auto auto;
     }
 
     .price-row:last-child {
@@ -263,23 +274,29 @@
       font-size: 14px;
     }
 
+    .price-category-note {
+      grid-column: 1 / -1;
+      margin: 0;
+      color: var(--danger);
+      font-size: 12px;
+      line-height: 1.6;
+      font-weight: 700;
+    }
+
     .copy-button {
       display: inline-grid;
       place-items: center;
+      flex-shrink: 0;
       width: 40px;
       height: 40px;
       padding: 0;
       border: 1px solid var(--line);
       border-radius: 9px;
       background: #fff;
-    }
-
-    .copy-button span {
       font-family: "Apple Color Emoji", "Segoe UI Emoji",
         "Noto Color Emoji", sans-serif;
       font-size: 19px;
       line-height: 1;
-      pointer-events: none;
     }
 
     .copy-button:hover:not(:disabled),
@@ -291,24 +308,6 @@
     .copy-button:disabled {
       opacity: .4;
       cursor: default;
-    }
-
-    .copy-button .check-icon,
-    .copy-button.copied .copy-icon {
-      display: none;
-    }
-
-    .copy-button.copied .check-icon {
-      display: block;
-    }
-
-    .price-category-note {
-      grid-column: 1 / -1;
-      margin: 0;
-      color: var(--danger);
-      font-size: 12px;
-      line-height: 1.6;
-      font-weight: 700;
     }
 
     .status {
@@ -400,20 +399,12 @@
           <p class="selected-label">目前選擇</p>
           <h2 id="selectedModel" class="selected-model"></h2>
         </div>
-
         <div id="priceList" class="price-list"></div>
       </section>
     </div>
 
     <footer class="store-footer">黑盒子維修中心-沙鹿站前店</footer>
   </main>
-
-  <template id="copyButtonTemplate">
-    <button type="button" class="copy-button" title="複製報價" aria-label="複製報價">
-      <span class="copy-icon" aria-hidden="true">📋</span>
-      <span class="check-icon" aria-hidden="true">✅</span>
-    </button>
-  </template>
 
   <script>
     const SUPABASE_URL = "https://hkygeqtxtvnslyrmfiux.supabase.co";
@@ -447,12 +438,14 @@
       {
         id: "battery",
         title: "電池",
+        copyTogether: true,
         emptyText: "目前沒有電池報價欄位",
         keywords: ["電池", "battery"]
       },
       {
         id: "screen",
         title: "螢幕",
+        copyTogether: true,
         emptyText: "目前沒有螢幕報價欄位",
         keywords: [
           "螢幕", "屏幕", "面板", "總成", "觸控",
@@ -462,6 +455,7 @@
       {
         id: "other",
         title: "其他維修項目",
+        copyTogether: false,
         emptyText: "目前沒有其他維修項目",
         keywords: []
       }
@@ -474,7 +468,6 @@
     const statusBox = document.getElementById("statusBox");
     const priceList = document.getElementById("priceList");
     const backButton = document.getElementById("backToModels");
-    const copyButtonTemplate = document.getElementById("copyButtonTemplate");
 
     let allRows = [];
     let repairItems = [];
@@ -523,7 +516,6 @@
 
     function formatPrice(value) {
       if (isEmptyPrice(value)) return "—";
-
       const number = Number(value);
       return Number.isNaN(number)
         ? String(value)
@@ -614,38 +606,14 @@
       }
     }
 
-    function createPriceRow(row, modelName, item) {
-      const value = row[item.key];
-      const empty = isEmptyPrice(value);
-      const price = formatPrice(value);
-      const labelText = item.label.replace(/\s/g, "");
-
-      const isAppleBattery =
-        item.groupId === "battery" && labelText.includes("蘋果原廠電池");
-
-      const isAppleScreen =
-        item.groupId === "screen" && labelText.includes("蘋果原廠螢幕");
-
-      const line = element("div", "price-row");
-      const label = element("div", "repair-name", item.label);
-      const amount = element(
-        "div",
-        empty ? "repair-price empty" : "repair-price",
-        price
-      );
-
-      const button = copyButtonTemplate.content.firstElementChild.cloneNode(true);
-      button.disabled = empty;
-      button.title = empty ? "此品項尚未填寫報價" : "複製報價";
-      button.setAttribute("aria-label", `複製 ${modelName} ${item.label} 報價`);
-
-      line.append(label, amount, button);
-
-      if (isAppleBattery || isAppleScreen) {
-        line.append(element("p", "price-category-note", APPLE_NOTE));
-      }
-
-      return line;
+    function createCopyButton(label, quote, disabled = false) {
+      const button = element("button", "copy-button", "📋");
+      button.type = "button";
+      button.title = label;
+      button.setAttribute("aria-label", label);
+      button.disabled = disabled;
+      button.dataset.quote = quote;
+      return button;
     }
 
     function renderPrices(row, modelName) {
@@ -654,38 +622,80 @@
 
       for (const group of PRICE_GROUPS) {
         const card = element("section", "price-category-card");
+        const header = element("div", "price-category-header");
         const title = element("h3", "price-category-title", group.title);
         const body = element("div", "price-category-body");
         const items = repairItems.filter(item => item.groupId === group.id);
+
+        header.append(title);
+
+        // 分類報價的第一行只列一次型號。
+        const groupLines = [modelName];
+
+        for (const item of items) {
+          const value = row[item.key];
+          const price = formatPrice(value);
+          const itemQuote = `${item.label} ${price}`;
+          const line = element("div", "price-row");
+
+          line.append(
+            element("div", "repair-name", item.label),
+            element(
+              "div",
+              isEmptyPrice(value) ? "repair-price empty" : "repair-price",
+              price
+            )
+          );
+
+          groupLines.push(itemQuote);
+
+          if (!group.copyTogether) {
+            line.classList.add("with-copy");
+            line.append(createCopyButton(
+              `複製 ${modelName} ${item.label} 報價`,
+              `${modelName} ${itemQuote}`,
+              isEmptyPrice(value)
+            ));
+          }
+
+          const label = item.label.replace(/\s/g, "");
+          const isAppleBattery =
+            group.id === "battery" && label.includes("蘋果原廠電池");
+          const isAppleScreen =
+            group.id === "screen" && label.includes("蘋果原廠螢幕");
+
+          if (isAppleBattery || isAppleScreen) {
+            line.append(element("p", "price-category-note", APPLE_NOTE));
+            groupLines.push(APPLE_NOTE);
+          }
+
+          body.append(line);
+        }
 
         if (items.length === 0) {
           body.append(element("div", "empty-row", group.emptyText));
         }
 
-        for (const item of items) {
-          body.append(createPriceRow(row, modelName, item));
+        if (group.copyTogether) {
+          header.append(createCopyButton(
+            `複製 ${modelName} 全部${group.title}報價`,
+            groupLines.join("\n"),
+            items.length === 0
+          ));
         }
 
-        card.append(title, body);
+        card.append(header, body);
         priceList.append(card);
       }
     }
 
     async function copyQuote(button) {
-      // 讀取被點選的那一列，讓複製內容與畫面上的報價及提醒一致。
-      const row = button.closest(".price-row");
-      const model = selectedModel.textContent.trim();
-      const name = row.querySelector(".repair-name").textContent.trim();
-      const price = row.querySelector(".repair-price").textContent.trim();
-      const note = row.querySelector(".price-category-note")?.textContent.trim();
-
-      const lines = [`${model} ${name} ${price}`];
-      if (note) lines.push(note);
-      const quote = lines.join("\n");
+      const quote = button.dataset.quote;
 
       try {
         await navigator.clipboard.writeText(quote);
       } catch {
+        // 使用 textarea 保留整個分類的換行。
         const field = document.createElement("textarea");
         field.value = quote;
         field.readOnly = true;
@@ -707,18 +717,20 @@
         }
 
         if (!copied) {
-          window.prompt("請複製這筆報價", quote);
+          window.prompt("請複製以下報價", quote);
           return;
         }
       }
 
       clearTimeout(feedbackTimers.get(button));
       button.classList.add("copied");
+      button.textContent = "✅";
       button.title = "已複製";
 
       feedbackTimers.set(button, setTimeout(() => {
         button.classList.remove("copied");
-        button.title = "複製報價";
+        button.textContent = "📋";
+        button.title = button.getAttribute("aria-label");
         feedbackTimers.delete(button);
       }, 1500));
     }
