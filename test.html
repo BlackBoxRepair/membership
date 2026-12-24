@@ -1492,32 +1492,6 @@
   padding: 13px 16px;
   font-weight: 550;
 }
-.member-login-view .login-line-mark {
-  position: relative;
-  display: grid;
-  place-items: center;
-  margin-bottom: 3px;
-  flex: 0 0 27px;
-  height: 24px;
-  border-radius: 10px;
-  background: #FFF;
-  color: var(--line-green);
-  font-size: 7px;
-  font-weight: 850;
-  letter-spacing: -.04em;
-  line-height: 1;
-}
-.member-login-view .login-line-mark::after {
-  content: "";
-  position: absolute;
-  bottom: -4px;
-  right: 8px;
-  width: 8px;
-  height: 8px;
-  transform: rotate(45deg);
-  border-radius: 1.6px;
-  background: #FFF;
-}
 .member-login-view .login-divider {
   display: flex;
   align-items: center;
@@ -2240,6 +2214,68 @@
   }
 }
 
+
+/* 首頁標籤移除後，讓首標保留原有上方留白但不再有空膠囊位置。 */
+.home-view .hero h1 {margin-top:0;}
+/* 來源：LINE 官方 https://www.line.me/en/logo 的 Brand icon sprite。
+   顯示原始 130×130 CSS px sprite 區塊，等比例縮至 40×40。 */
+.member-login-view .login-line-official {
+  display:block;flex:0 0 40px;width:40px;height:40px;
+  background-image:url("https://static.line-scdn.net/line_regulation/17988e2d774/img/make/spr-main.png");
+  background-repeat:no-repeat;
+  background-size:430.461538px 393.846154px;
+  background-position:-390.153846px -40.923077px;
+}
+.member-login-view .login-line-button {padding-block:9px;}
+.booking-view .booking-uncertain-repair {margin-top:12px;}
+/* 活動、知識⁺：共用站內導覽與會員頁底部版型。 */
+.editorial-view .editorial-content {padding:58px var(--dashboard-gutter) 0;}
+.editorial-title {font-size:34px;line-height:1.22;font-weight:850;letter-spacing:-.045em;}
+.editorial-title sup {font-size:.5em;line-height:0;vertical-align:super;letter-spacing:0;margin-left:2px;}
+.editorial-subtitle {color:#85858B;font-size:14px;line-height:1.55;margin-top:8px;}
+.editorial-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-top:17px;}
+.editorial-tabs button {min-height:42px;white-space:nowrap;min-width:0;border:0;border-radius:999px;font-size:14px;color:var(--muted);background:transparent;padding:5px 3px;line-height:1.25;}
+.editorial-tabs button[aria-pressed="true"] {color:#fff;background:#111113;border-color:#111113;font-weight:650;}
+.activity-tabs {border-radius:999px;background:#E9E9ED;padding:4px;margin-bottom:10px;}
+.knowledge-tabs {grid-template-columns:1fr 1.4fr 1fr;gap:9px;margin-bottom:26px;}
+.knowledge-tabs button {background:#fff;border:1px solid var(--border);min-height:38px;font-size:13px;}
+.activity-list,.knowledge-list {display:grid;gap:24px;}
+.activity-card {background:#fff;border-radius:25px;overflow:hidden;box-shadow:0 4px 6px rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.07);}
+.activity-image {display:grid;place-items:center;width:100%;aspect-ratio:1.9;border-radius:25px;background:#38383A;color:#fff;overflow:hidden;font-size:13px;font-weight:650;}
+.activity-image img {width:100%;height:100%;object-fit:cover;display:block;}
+.activity-card-body {padding:17px 20px 24px;}
+.activity-meta {display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12px;line-height:1.45;color:#85858B;}
+.activity-status {padding:5px 14px;border-radius:999px;background:#111113;color:#fff;font-size:12px;white-space:nowrap;font-weight:700;}
+.activity-card h2 {font-size:21px;letter-spacing:-.03em;font-weight:800;margin-top:10px;line-height:1.35;}
+.activity-description {color:#85858B;font-size:14px;line-height:1.6;margin-top:9px;}
+.editorial-action {display:flex;align-items:center;justify-content:center;width:100%;border:0;background:#111113;color:#fff;border-radius:999px;min-height:46px;padding:9px 12px;font-size:13px;font-weight:550;margin-top:15px;}
+.editorial-action:disabled {background:#E8E8EC;color:#303034;cursor:default;}
+.knowledge-card {display:grid;grid-template-columns:68px minmax(0,1fr) 12px;align-items:center;gap:15px;text-align:left;min-height:158px;padding:20px;border-radius:25px;border:0;background:#fff;color:#111113;box-shadow:0 4px 6px rgba(0,0,0,.17),0 1px 2px rgba(0,0,0,.06);width:100%;}
+.knowledge-thumb {width:68px;height:68px;display:block;overflow:hidden;border-radius:15px;background:#E8E8EC;}
+.knowledge-thumb img {display:block;width:100%;height:100%;object-fit:cover;}
+.knowledge-card h2 {font-weight:800;font-size:18px;letter-spacing:-.035em;line-height:1.35;overflow-wrap:anywhere;}
+.knowledge-meta {font-size:12px;margin-top:6px;color:#85858B;line-height:1.45;}
+.knowledge-chevron {font-size:22px;text-align:right;font-weight:400;}
+.editorial-note,.editorial-empty {padding:17px 19px;border-radius:19px;background:#EEEEF0;color:#78787E;font-size:13px;line-height:1.65;}
+.editorial-note {margin-top:24px;}
+.editorial-view .dashboard-footer {padding-top:84px;}
+.editorial-dialog {width:min(calc(100% - 48px),382px);border:0;border-radius:24px;padding:25px;color:var(--ink);background:#fff;box-shadow:var(--dark-shadow);}
+.editorial-dialog::backdrop {background:rgba(0,0,0,.42);}
+.editorial-dialog h2 {font-size:22px;line-height:1.4;}
+.editorial-dialog p {margin-top:12px;font-size:14px;line-height:1.6;}
+.editorial-dialog .editorial-preview-status {color:var(--muted);font-size:13px;}
+@media(max-width:360px){
+  .editorial-view .editorial-content {padding-top:47px;}
+  .editorial-title {font-size:31px;}
+  .knowledge-tabs {gap:6px;}
+  .knowledge-tabs button {font-size:12px;}
+  .knowledge-card {grid-template-columns:56px minmax(0,1fr) 10px;gap:11px;padding:16px;min-height:140px;}
+  .knowledge-thumb {width:56px;height:56px;}
+  .knowledge-card h2 {font-size:16px;}
+  .activity-card-body {padding-inline:16px;}
+  .activity-meta {gap:7px;}
+}
+
 </style>
 </head>
 <body>
@@ -2248,7 +2284,7 @@
     <header class="site-header">
       <a class="wordmark" href="#home" aria-label="BLACK BOX 首頁">BLACK BOX</a>
       <nav class="top-nav" aria-label="主要導覽">
-        <a href="./activities.html">活動</a>
+        <a href="#activities">活動</a>
         <a href="#booking">預約</a>
         <a href="#member-login">會員</a>
         <a href="#knowledge">知識<sup>+</sup></a>
@@ -2257,7 +2293,6 @@
 
     <main class="content">
       <section class="hero" aria-labelledby="hero-title">
-        <span class="pill eyebrow">黑盒子維修中心</span>
         <h1 id="hero-title">維修跨世代<br>科技生活<sup>+</sup></h1>
         <p class="hero-description">手機、平板、筆電、Apple Watch維修。<br>先查價格，再決定修不修。</p>
         <div class="hero-actions">
@@ -2307,7 +2342,7 @@
         <p>主機板先測好，確認沒問題再換電池。<br>任何零件更換，修後檢測清楚再交機。</p>
       </section>
 
-      <section class="knowledge" id="knowledge" aria-labelledby="knowledge-title">
+      <section class="knowledge" id="home-knowledge" aria-labelledby="knowledge-title">
         <h2 class="section-heading" id="knowledge-title">你想知道的維修問題，<br>都在這裡。</h2>
         <div class="knowledge-cards">
           <article class="info-card">
@@ -2393,11 +2428,10 @@
     <header class="site-header">
       <a class="wordmark" href="#home" aria-label="BLACK BOX 首頁">BLACK BOX</a>
       <nav class="top-nav" aria-label="主要導覽">
-        <!-- 活動的正式網址尚未提供，預留相對路徑。 -->
-        <a href="./activities.html">活動</a>
+        <a href="#activities">活動</a>
         <a href="#booking">預約</a>
         <a href="#member-login">會員</a>
-        <a href="#knowledge">知識</a>
+        <a href="#knowledge">知識<sup>+</sup></a>
       </nav>
     </header>
 
@@ -2563,7 +2597,7 @@
   <header class="booking-header">
     <a href="#home" class="booking-wordmark" aria-label="BLACK BOX 首頁">BLACK BOX</a>
     <nav class="booking-nav" aria-label="主要導覽">
-      <a href="./activities.html">活動</a>
+      <a href="#activities">活動</a>
       <a href="#booking" class="booking-current" aria-current="page">預約</a>
       <a href="#member-login">會員</a>
       <a href="#knowledge">知識<sup>+</sup></a>
@@ -2830,7 +2864,7 @@
   <header class="login-header">
     <a href="#home" class="login-wordmark" aria-label="BLACK BOX 首頁">BLACK BOX</a>
     <nav class="login-nav" aria-label="主要導覽">
-      <a href="./activities.html">活動</a>
+      <a href="#activities">活動</a>
       <a href="#booking">預約</a>
       <a href="#member-login" class="login-current" aria-current="page">會員</a>
       <a href="#knowledge">知識<sup>+</sup></a>
@@ -2842,13 +2876,14 @@
 
     <!-- TODO：接入正式 LINE Login OAuth 流程（授權、state/nonce 與伺服器驗證）。 -->
     <button type="button" class="login-line-button" id="member-line-login">
-      <span class="login-line-mark" aria-hidden="true">LINE</span>
+      <!-- LINE 官方品牌圖檔（原始 sprite 中的品牌圖示，不重繪）。 -->
+      <span class="login-line-official" aria-hidden="true"></span>
       <span>透過 LINE 繼續</span>
     </button>
 
     <div class="login-divider">或使用電子郵件</div>
     <form id="member-email-form">
-      <input class="login-email" id="member-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" required maxlength="254" placeholder="電子郵件" aria-label="電子郵件" aria-describedby="member-login-status">
+      <input class="login-email" id="member-email" type="email" inputmode="email" lang="en" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" required maxlength="254" placeholder="電子郵件" aria-label="電子郵件" aria-describedby="member-login-status">
       <button class="login-email-button" type="submit">使用電子郵件繼續</button>
     </form>
     <p class="login-status" id="member-login-status" role="status" aria-live="polite" hidden></p>
@@ -2869,7 +2904,7 @@
   <header class="dashboard-header">
     <a href="#home" class="dashboard-wordmark" aria-label="BLACK BOX 首頁">BLACK BOX</a>
     <nav class="dashboard-nav" aria-label="主要導覽">
-      <a href="./activities.html">活動</a>
+      <a href="#activities">活動</a>
       <a href="#booking">預約</a>
       <a href="#member-dashboard" class="dashboard-current" aria-current="page">會員</a>
       <a href="#knowledge">知識<sup>+</sup></a>
@@ -2945,7 +2980,7 @@
   <header class="dashboard-header">
     <a href="#home" class="dashboard-wordmark" aria-label="BLACK BOX 首頁">BLACK BOX</a>
     <nav class="dashboard-nav" aria-label="主要導覽">
-      <a href="./activities.html">活動</a>
+      <a href="#activities">活動</a>
       <a href="#booking">預約</a>
       <a href="#member-dashboard" class="dashboard-current" aria-current="page">會員</a>
       <a href="#knowledge">知識<sup>+</sup></a>
@@ -2985,7 +3020,7 @@
   <header class="dashboard-header">
     <a href="#home" class="dashboard-wordmark" aria-label="BLACK BOX 首頁">BLACK BOX</a>
     <nav class="dashboard-nav" aria-label="主要導覽">
-      <a href="./activities.html">活動</a>
+      <a href="#activities">活動</a>
       <a href="#booking">預約</a>
       <a href="#member-dashboard" class="dashboard-current" aria-current="page">會員</a>
       <a href="#knowledge">知識<sup>+</sup></a>
@@ -3022,7 +3057,7 @@
   <header class="dashboard-header">
     <a href="#home" class="dashboard-wordmark" aria-label="BLACK BOX 首頁">BLACK BOX</a>
     <nav class="dashboard-nav" aria-label="主要導覽">
-      <a href="./activities.html">活動</a>
+      <a href="#activities">活動</a>
       <a href="#booking">預約</a>
       <a href="#member-dashboard" class="dashboard-current" aria-current="page">會員</a>
       <a href="#knowledge">知識<sup>+</sup></a>
@@ -3055,7 +3090,7 @@
   <header class="dashboard-header">
     <a href="#home" class="dashboard-wordmark" aria-label="BLACK BOX 首頁">BLACK BOX</a>
     <nav class="dashboard-nav" aria-label="主要導覽">
-      <a href="./activities.html">活動</a>
+      <a href="#activities">活動</a>
       <a href="#booking">預約</a>
       <a href="#member-dashboard" class="dashboard-current" aria-current="page">會員</a>
       <a href="#knowledge">知識<sup>+</sup></a>
@@ -3094,7 +3129,7 @@
   <header class="dashboard-header">
     <a href="#home" class="dashboard-wordmark" aria-label="BLACK BOX 首頁">BLACK BOX</a>
     <nav class="dashboard-nav" aria-label="主要導覽">
-      <a href="./activities.html">活動</a>
+      <a href="#activities">活動</a>
       <a href="#booking">預約</a>
       <a href="#member-dashboard" class="dashboard-current" aria-current="page">會員</a>
       <a href="#knowledge">知識<sup>+</sup></a>
@@ -3149,7 +3184,7 @@
   <header class="dashboard-header">
     <a href="#home" class="dashboard-wordmark" aria-label="BLACK BOX 首頁">BLACK BOX</a>
     <nav class="dashboard-nav" aria-label="主要導覽">
-      <a href="./activities.html">活動</a>
+      <a href="#activities">活動</a>
       <a href="#booking">預約</a>
       <a href="#member-dashboard" class="dashboard-current" aria-current="page">會員</a>
       <a href="#knowledge">知識<sup>+</sup></a>
@@ -3198,6 +3233,62 @@
   </main>
   <footer class="dashboard-footer">BLACK BOX 黑盒子維修中心 · <a href="./terms.html">服務條款</a> · <a href="./privacy.html">隱私政策</a></footer>
 </div>
+
+
+<!-- 活動與知識⁺：暫用設計稿資料，圖片與文章／活動網址待正式串接。 -->
+<div class="page member-dashboard-view editorial-view activities-view" id="activities" hidden>
+  <header class="dashboard-header">
+    <a href="#home" class="dashboard-wordmark" aria-label="BLACK BOX 首頁">BLACK BOX</a>
+    <nav class="dashboard-nav" aria-label="主要導覽">
+      <a href="#activities" class="dashboard-current" aria-current="page">活動</a>
+      <a href="#booking">預約</a>
+      <a href="#member-login">會員</a>
+      <a href="#knowledge">知識<sup>+</sup></a>
+    </nav>
+  </header>
+  <main class="editorial-content" aria-labelledby="activities-title">
+    <h1 class="editorial-title" id="activities-title">活動</h1>
+    <p class="editorial-subtitle">會員專屬優惠與門市活動。</p>
+    <div class="editorial-tabs activity-tabs" id="activity-tabs" role="group" aria-label="活動狀態">
+      <button type="button" data-activity-filter="active" aria-pressed="true">進行中</button>
+      <button type="button" data-activity-filter="upcoming" aria-pressed="false">即將開始</button>
+      <button type="button" data-activity-filter="ended" aria-pressed="false">已結束</button>
+    </div>
+    <div class="activity-list" id="activity-list" aria-live="polite"></div>
+  </main>
+  <footer class="dashboard-footer">BLACK BOX 黑盒子維修中心 · <a href="./terms.html">服務條款</a> · <a href="./privacy.html">隱私政策</a></footer>
+</div>
+
+<div class="page member-dashboard-view editorial-view knowledge-view" id="knowledge" hidden>
+  <header class="dashboard-header">
+    <a href="#home" class="dashboard-wordmark" aria-label="BLACK BOX 首頁">BLACK BOX</a>
+    <nav class="dashboard-nav" aria-label="主要導覽">
+      <a href="#activities">活動</a>
+      <a href="#booking">預約</a>
+      <a href="#member-login">會員</a>
+      <a href="#knowledge" class="dashboard-current" aria-current="page">知識<sup>+</sup></a>
+    </nav>
+  </header>
+  <main class="editorial-content" aria-labelledby="editorial-knowledge-title">
+    <h1 class="editorial-title" id="editorial-knowledge-title">知識<sup>+</sup></h1>
+    <p class="editorial-subtitle">維修前先看懂，少花冤枉錢。</p>
+    <div class="editorial-tabs knowledge-tabs" id="knowledge-tabs" role="group" aria-label="文章分類">
+      <button type="button" data-knowledge-filter="repair" aria-pressed="true">維修知識</button>
+      <button type="button" data-knowledge-filter="apple" aria-pressed="false">Apple使用手冊</button>
+      <button type="button" data-knowledge-filter="news" aria-pressed="false">科技新報</button>
+    </div>
+    <div class="knowledge-list" id="editorial-knowledge-list" aria-live="polite"></div>
+    <p class="editorial-note">文章內容為一般檢測方向，實際故障以門市檢測為準。</p>
+  </main>
+  <footer class="dashboard-footer">BLACK BOX 黑盒子維修中心 · <a href="./terms.html">服務條款</a> · <a href="./privacy.html">隱私政策</a></footer>
+</div>
+
+<dialog class="editorial-dialog" id="editorial-preview" aria-labelledby="editorial-preview-title">
+  <h2 id="editorial-preview-title"></h2>
+  <p id="editorial-preview-description"></p>
+  <p class="editorial-preview-status">目前為示意內容，正式詳細頁面待上線。</p>
+  <form method="dialog"><button class="editorial-action" type="submit">關閉</button></form>
+</dialog>
 
   <script>
 // 官網共用機型資料表（價格頁與線上預約）
@@ -3697,12 +3788,19 @@ const blackboxBooking = (() => {
   const otherItem = '其他（於下方狀況描述說明）';
   const otherDevice = '其他設備';
   const inquiryItem={key:otherItem,label:otherItem,quote:null};
+  // 不確定維修部位：獨立於 Supabase 報價與分類之外，永遠放在維修清單最後。
+  const unknownRepairItem={key:'unknown-repair-item',label:'我不確定應該更換什麼零件',quote:null};
   function repairGroupsFor(device,series,model){
-    if(device!=='iPhone')return [{title:'其他',items:[{key:'電池更換',label:'電池更換',quote:null},{key:'螢幕更換',label:'螢幕更換',quote:null},inquiryItem]}];
-    const groups=blackboxPricing.groups(series,model).map(g=>({title:g.title,items:[...g.items]}));
-    let otherGroup=groups.find(g=>g.title==='系統與機板');
-    if(!otherGroup){otherGroup={title:'其他',items:[]};groups.push(otherGroup);}
-    otherGroup.items.push(inquiryItem);
+    let groups;
+    if(device!=='iPhone'){
+      groups=[{title:'其他',items:[{key:'電池更換',label:'電池更換',quote:null},{key:'螢幕更換',label:'螢幕更換',quote:null},inquiryItem]}];
+    }else{
+      groups=blackboxPricing.groups(series,model).map(g=>({title:g.title,items:[...g.items]}));
+      let otherGroup=groups.find(g=>g.title==='系統與機板');
+      if(!otherGroup){otherGroup={title:'其他',items:[]};groups.push(otherGroup);}
+      otherGroup.items.push(inquiryItem);
+    }
+    groups.push({title:'',standalone:true,items:[unknownRepairItem]});
     return groups;
   }
   const weekdayNames = ['日','一','二','三','四','五','六'];
@@ -3726,7 +3824,7 @@ const blackboxBooking = (() => {
   // 非 iPhone 目前只有「其他」單一分類，維持展開以方便填寫。
   function defaultCollapsed(device = 'iPhone', selectedItems = [], series=baseSeries[0],model=deviceCatalog.iPhone[series]?.[0]){
     return new Set(device === 'iPhone' ? repairGroupsFor(device,series,model).filter(group =>
-      group.title !== '螢幕' && !group.items.some(item => selectedItems.includes(item.key))
+      !group.standalone && group.title !== '螢幕' && !group.items.some(item => selectedItems.includes(item.key))
     ).map(group => group.title) : []);
   }
   const today = taiwanNow();
@@ -3854,7 +3952,7 @@ const blackboxBooking = (() => {
       head.appendChild(element('h3','booking-group-title',group.title));
       const list=element('div','booking-repair-list');
       list.id='booking-repair-list-'+index;
-      const collapsed=state.collapsed.has(group.title);
+      const collapsed=!group.standalone && state.collapsed.has(group.title);
       const toggle=button('booking-link-button',collapsed?'展開⌄':'收合⌃',{
         'data-book-group':group.title, 'aria-expanded':String(!collapsed),'aria-controls':list.id
       });
@@ -3863,12 +3961,14 @@ const blackboxBooking = (() => {
       group.items.forEach(item => {
         const row=button('booking-repair-row',undefined,{'data-book-item':item.key,'aria-pressed':String(state.draft.items.has(item.key))});
         row.disabled=state.draft.device==='iPhone'&&blackboxPricing.loading();
-        const price=blackboxPricing.priceMarkup(item.quote,item.key===otherItem||item.label.includes('檢測後')?'檢測後報價':'門市報價');
+        const price=blackboxPricing.priceMarkup(item.quote,item.key===otherItem||item.key===unknownRepairItem.key||item.label.includes('檢測後')?'檢測後報價':'門市報價');
         row.append(element('span','',item.label),price,element('span','booking-check','✓'));
         row.lastElementChild.setAttribute('aria-hidden','true');
         list.appendChild(row);
       });
-      box.append(head,list); frag.appendChild(box);
+      if(group.standalone){box.classList.add('booking-uncertain-repair');box.appendChild(list);}
+      else box.append(head,list);
+      frag.appendChild(box);
     });
     host.replaceChildren(frag);
   }
@@ -4880,9 +4980,96 @@ const blackboxMemberWarranty=(()=>{
   return {closeDialog,collapseHistory};
 })();
 
-// 同檔路由：首頁、維修價格、預約、會員登入、會員中心及六項會員功能、首頁區塊錨點。
+
+// 活動與知識⁺資料來源：日後可把這兩個陣列替換成外部 JSON／資料庫。
+// imageUrl / detailUrl 留空代表示意圖／尚未串接；填入正式網址即可顯示實圖並開啟正式內容。
+const blackboxEditorial=(()=>{
+  const activities=[
+    {id:'year-end-check',status:'active',date:'2026/12/01–12/31・兩店適用',title:'年末健檢加倍送',description:'健檢完成加贈積分，詳情依門市公告。',imageUrl:'',detailUrl:'',placeholderColor:'#38383A'},
+    {id:'battery-benefits',status:'active',date:'2026/12/01–2027/01/31',title:'電池更換會員禮遇',description:'會員更換電池享專屬票券回饋。',imageUrl:'',detailUrl:'',placeholderColor:'#636366'},
+    {id:'new-year-accessories',status:'upcoming',date:'2027/01/01 開始',title:'新年配件週',description:'指定配件會員優惠，敬請期待。',imageUrl:'',detailUrl:'',placeholderColor:'#96969B'}
+  ];
+  const articles=[
+    {id:'battery-health',category:'repair',title:'電池健康度多少該換？',minutes:3,imageUrl:'',detailUrl:''},
+    {id:'screen-green-line',category:'repair',title:'螢幕出現綠線怎麼辦',minutes:4,imageUrl:'',detailUrl:''},
+    {id:'slow-charging',category:'repair',title:'充電變慢的五個原因',minutes:3,imageUrl:'',detailUrl:''}
+  ];
+  const activityLabels={active:'進行中',upcoming:'即將開始',ended:'已結束'};
+  const articleCategories={repair:'維修知識',apple:'Apple使用手冊',news:'科技新報'};
+  const $=id=>document.getElementById(id);
+  const node=(tag,cls,txt)=>{
+    const el=document.createElement(tag);
+    if(cls)el.className=cls;
+    if(txt!==undefined)el.textContent=txt;
+    return el;
+  };
+  const preview=$('editorial-preview');
+  const openDetail=(item)=>{
+    if(item.detailUrl){window.location.href=item.detailUrl;return;}
+    $('editorial-preview-title').textContent=item.title;
+    $('editorial-preview-description').textContent=item.description||'';
+    $('editorial-preview-description').hidden=!item.description;
+    if(!preview.open)preview.showModal();
+  };
+  function imageArea(item,cls,label){
+    const area=node('div',cls,label);
+    if(item.imageUrl){
+      const img=node('img','');
+      img.src=item.imageUrl;img.alt=item.title;img.loading='lazy';
+      area.replaceChildren(img);
+    }
+    return area;
+  }
+  function setTabs(id,attr,value){
+    $(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===value)));
+  }
+  function renderActivities(filter='active'){
+    setTabs('activity-tabs','activityFilter',filter);
+    // 照設計稿，進行中分頁亦在進行中項目的下面預覽即將開始活動。
+    const visible=filter==='active'?activities.filter(x=>x.status==='active').concat(activities.filter(x=>x.status==='upcoming')):activities.filter(x=>x.status===filter);
+    const cards=visible.map(item=>{
+      const card=node('article','activity-card');
+      const cover=imageArea(item,'activity-image','活動圖片');
+      cover.style.backgroundColor=item.placeholderColor||'#636366';
+      const body=node('div','activity-card-body');
+      const meta=node('div','activity-meta');
+      meta.append(node('span','activity-status',activityLabels[item.status]),node('span','',item.date));
+      const action=node('button','editorial-action',item.status==='upcoming'?'敬請期待':'查看活動');
+      action.type='button';action.disabled=item.status==='upcoming';
+      action.addEventListener('click',()=>openDetail(item));
+      body.append(meta,node('h2','',item.title),node('p','activity-description',item.description),action);
+      card.append(cover,body);return card;
+    });
+    $('activity-list').replaceChildren(...(cards.length?cards:[node('p','editorial-empty','目前沒有'+activityLabels[filter]+'的活動。')]));
+  }
+  function renderArticles(category='repair'){
+    setTabs('knowledge-tabs','knowledgeFilter',category);
+    const cards=articles.filter(x=>x.category===category).map(item=>{
+      const card=node('button','knowledge-card');
+      card.type='button';card.setAttribute('aria-label',item.title);
+      const body=node('div','');
+      body.append(node('h2','',item.title),node('p','knowledge-meta',articleCategories[item.category]+'・閱讀 '+item.minutes+' 分鐘'));
+      const chevron=node('span','knowledge-chevron','›');chevron.setAttribute('aria-hidden','true');
+      card.append(imageArea(item,'knowledge-thumb'),body,chevron);
+      card.addEventListener('click',()=>openDetail(item));return card;
+    });
+    $('editorial-knowledge-list').replaceChildren(...(cards.length?cards:[node('p','editorial-empty','內容準備中。')]));
+  }
+  $('activity-tabs').addEventListener('click',e=>{
+    const b=e.target.closest('[data-activity-filter]');if(b)renderActivities(b.dataset.activityFilter);
+  });
+  $('knowledge-tabs').addEventListener('click',e=>{
+    const b=e.target.closest('[data-knowledge-filter]');if(b)renderArticles(b.dataset.knowledgeFilter);
+  });
+  renderActivities();renderArticles();
+  return {close(){if(preview.open)preview.close();}};
+})();
+
+// 同檔路由：首頁、維修價格、預約、會員中心、活動、知識⁺與首頁會員區塊。
 (() => {
   const homeView = document.getElementById('home');
+  const activitiesView = document.getElementById('activities');
+  const knowledgeView = document.getElementById('knowledge');
   const priceView = document.getElementById('repair-price');
   const bookingView = document.getElementById('booking');
   const memberLoginView = document.getElementById('member-login');
@@ -4895,6 +5082,8 @@ const blackboxMemberWarranty=(()=>{
   const memberProfileView = document.getElementById('member-profile');
   const titles = {
     home: '黑盒子維修中心｜BLACK BOX',
+    activities:'活動｜BLACK BOX 黑盒子維修中心',
+    knowledge:'知識⁺｜BLACK BOX 黑盒子維修中心',
     price: '維修價格｜BLACK BOX 黑盒子維修中心',
     booking: '線上預約｜BLACK BOX 黑盒子維修中心',
     confirmation: '預約確認｜BLACK BOX 黑盒子維修中心',
@@ -4908,12 +5097,14 @@ const blackboxMemberWarranty=(()=>{
     memberProfile: '修改資料｜BLACK BOX 黑盒子維修中心'
   };
   const bookingRoutes = new Set(['booking', 'booking-time', 'booking-details', 'booking-confirmation']);
-  const routes = new Set(['home', 'repair-price', 'membership', 'knowledge', 'member-login', 'member-dashboard', 'member-bookings', 'member-wallet', 'member-points', 'member-rights', 'member-warranty', 'member-profile', ...bookingRoutes]);
+  const routes = new Set(['home', 'repair-price', 'membership', 'activities', 'knowledge', 'member-login', 'member-dashboard', 'member-bookings', 'member-wallet', 'member-points', 'member-rights', 'member-warranty', 'member-profile', ...bookingRoutes]);
 
   function renderRoute() {
     const hash = window.location.hash.slice(1);
     let route = routes.has(hash) ? hash : 'home';
     const isPrice = route === 'repair-price';
+    const isActivities = route === 'activities';
+    const isKnowledge = route === 'knowledge';
     const isBooking = bookingRoutes.has(route);
     const isMemberLogin = route === 'member-login';
     const isMemberDashboard = route === 'member-dashboard';
@@ -4923,7 +5114,10 @@ const blackboxMemberWarranty=(()=>{
     const isMemberRights = route === 'member-rights';
     const isMemberWarranty = route === 'member-warranty';
     const isMemberProfile = route === 'member-profile';
-    homeView.hidden = isPrice || isBooking || isMemberLogin || isMemberDashboard || isMemberBookings || isMemberWallet || isMemberPoints || isMemberRights || isMemberWarranty || isMemberProfile;
+    activitiesView.hidden = !isActivities;
+    knowledgeView.hidden = !isKnowledge;
+    blackboxEditorial.close();
+    homeView.hidden = isActivities || isKnowledge || isPrice || isBooking || isMemberLogin || isMemberDashboard || isMemberBookings || isMemberWallet || isMemberPoints || isMemberRights || isMemberWarranty || isMemberProfile;
     priceView.hidden = !isPrice;
     bookingView.hidden = !isBooking;
     memberLoginView.hidden = !isMemberLogin;
@@ -4947,13 +5141,13 @@ const blackboxMemberWarranty=(()=>{
         catch (_) { window.location.hash = resolved; }
       }
     }
-    document.title = isMemberRights ? titles.memberRights : isMemberWarranty ? titles.memberWarranty : isMemberProfile ? titles.memberProfile : isMemberPoints ? titles.memberPoints : isMemberWallet ? titles.memberWallet : isMemberBookings ? titles.memberBookings : isMemberDashboard ? titles.dashboard : isMemberLogin ? titles.member : route === 'booking-confirmation' ? titles.confirmation : isBooking ? titles.booking : isPrice ? titles.price : titles.home;
+    document.title = isActivities ? titles.activities : isKnowledge ? titles.knowledge : isMemberRights ? titles.memberRights : isMemberWarranty ? titles.memberWarranty : isMemberProfile ? titles.memberProfile : isMemberPoints ? titles.memberPoints : isMemberWallet ? titles.memberWallet : isMemberBookings ? titles.memberBookings : isMemberDashboard ? titles.dashboard : isMemberLogin ? titles.member : route === 'booking-confirmation' ? titles.confirmation : isBooking ? titles.booking : isPrice ? titles.price : titles.home;
 
-    // 切換時捲到頁首；會員或知識連結則定位至首頁相應區塊。
+    // 切換時捲到頁首；首頁會員連結則定位至首頁相應區塊。
     const root = document.documentElement;
     const original = root.style.scrollBehavior;
     root.style.scrollBehavior = 'auto';
-    if (route === 'membership' || route === 'knowledge') {
+    if (route === 'membership') {
       document.getElementById(route).scrollIntoView({ block: 'start', behavior: 'auto' });
     } else {
       window.scrollTo(0, 0);
