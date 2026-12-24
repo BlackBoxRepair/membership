@@ -95,11 +95,7 @@
 }
 
 .home-view .wordmark {
-  font-size: 13px;
-      font-weight: 850;
-      letter-spacing: -.045em;
-      white-space: nowrap;
-      line-height: 1;
+  white-space:nowrap;
 }
 
 .home-view .top-nav {
@@ -659,11 +655,7 @@
 }
 
 .price-view .wordmark {
-  font-size: 13px;
-      font-weight: 850;
-      letter-spacing: -.045em;
-      line-height: 1;
-      white-space: nowrap;
+  white-space:nowrap;
 }
 
 .price-view .top-nav {
@@ -1147,7 +1139,7 @@
   background: #FFF; border-bottom: 1px solid #F0F0F2;
 }
 .booking-view .booking-wordmark {
-  font-size: 15px; line-height: 1.1; font-weight: 850; letter-spacing: .035em; white-space: nowrap;
+  white-space:nowrap;
 }
 .booking-view .booking-nav { display: flex; align-items: center; gap: 13px; font-size: 12px; color: var(--booking-muted); white-space: nowrap; }
 .booking-view .booking-nav a { display: inline-flex; align-items: center; min-height: 30px; }
@@ -1342,7 +1334,6 @@
 @media (max-width:360px) {
   .booking-view { --booking-gutter:18px; }
   .booking-view .booking-nav { gap:8px; font-size:11px; }
-  .booking-view .booking-wordmark { font-size:14px; }
   .booking-view .booking-steps { padding-inline:9px; gap:5px; }
   .booking-view .booking-step { gap:4px; font-size:10.5px; }
   .booking-view .booking-step-number { width:24px; height:24px; flex-basis:24px; }
@@ -1441,11 +1432,7 @@
   gap: 10px;
 }
 .member-login-view .login-wordmark {
-  font-size: 16px;
-  font-weight: 800;
-  letter-spacing: .035em;
-  white-space: nowrap;
-  line-height: 1.1;
+  white-space:nowrap;
 }
 .member-login-view .login-nav {
   display: flex;
@@ -1615,7 +1602,6 @@
 .member-login-view .login-consent a { white-space: nowrap; }
 @media (max-width: 360px) {
   .member-login-view { --login-gutter: 18px; }
-  .member-login-view .login-wordmark { font-size: 14px; }
   .member-login-view .login-header { gap: 6px; }
   .member-login-view .login-nav { gap: 7px; font-size: 11px; }
   .member-login-view .login-nav .login-current { padding-inline: 9px; }
@@ -1639,7 +1625,7 @@
   display:flex; align-items:center; justify-content:space-between; gap:10px;
 }
 .member-dashboard-view .dashboard-wordmark {
-  font-size:15px; line-height:1.1; font-weight:850; letter-spacing:.035em; white-space:nowrap;
+  white-space:nowrap;
 }
 .member-dashboard-view .dashboard-nav {
   display:flex; align-items:center; gap:12px; font-size:12px; white-space:nowrap;
@@ -1795,7 +1781,6 @@
 .member-login-view .login-preview-link { color:var(--muted); font-size:12px; text-decoration:underline; padding:4px; }
 @media(max-width:360px) {
   .member-dashboard-view { --dashboard-gutter:18px; --dashboard-ring:14px; }
-  .member-dashboard-view .dashboard-wordmark { font-size:14px; }
   .member-dashboard-view .dashboard-nav { gap:7px; font-size:11px; }
   .member-dashboard-view .dashboard-nav .dashboard-current { padding-inline:9px; }
   .member-dashboard-view .dashboard-card { padding:19px 20px; }
@@ -2193,6 +2178,68 @@
 .booking-view .booking-repair-row .live-price-original {font-size:10px;}
 .price-view .repair-row > span:first-child,.booking-view .booking-repair-row > span:first-child {min-width:0;overflow-wrap:anywhere;}
 .price-source-note {font-size:12px;line-height:1.55;color:#6B6B70;margin:10px 0 0;}
+/* 全站頁首共用字標及定位，不依頁面類型改變大小。 */
+.page header:is(.site-header,.booking-header,.login-header,.dashboard-header) {
+  min-height:56px;
+  margin-inline:0;
+  padding-inline:24px;
+}
+.page header a:is(.wordmark,.booking-wordmark,.login-wordmark,.dashboard-wordmark) {
+  font-family:inherit;
+  font-size:15px;
+  font-weight:850;
+  letter-spacing:.035em;
+  line-height:1.1;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+@media(max-width:360px) {
+  .page header:is(.site-header,.booking-header,.login-header,.dashboard-header) {
+    padding-inline:18px;
+    gap:6px;
+  }
+  .page header a:is(.wordmark,.booking-wordmark,.login-wordmark,.dashboard-wordmark) {font-size:14px;}
+}
+
+/* 全站右上導覽：統一放大文字及觸控範圍，保持單行與選取膠囊。 */
+.page header nav:is(.top-nav,.booking-nav,.login-nav,.dashboard-nav) {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:10px;
+  font-size:14px;
+  font-weight:600;
+  line-height:1.25;
+  white-space:nowrap;
+}
+.page header nav:is(.top-nav,.booking-nav,.login-nav,.dashboard-nav) a {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:40px;
+  padding:0;
+  white-space:nowrap;
+}
+.page header nav:is(.top-nav,.booking-nav,.login-nav,.dashboard-nav) a:is(.booking-current,.login-current,.dashboard-current) {
+  min-height:34px;
+  padding:0 10px;
+  font-weight:700;
+}
+.page header nav:is(.top-nav,.booking-nav,.login-nav,.dashboard-nav) sup {
+  font-size:.65em;
+  line-height:1;
+  transform:translateY(-.45em);
+}
+@media(max-width:360px) {
+  .page header nav:is(.top-nav,.booking-nav,.login-nav,.dashboard-nav) {
+    font-size:13px;
+    gap:7px;
+  }
+  .page header nav:is(.top-nav,.booking-nav,.login-nav,.dashboard-nav) a:is(.booking-current,.login-current,.dashboard-current) {
+    padding-inline:8px;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -2371,8 +2418,8 @@
       <section class="series-section" id="series-section" aria-labelledby="series-title">
         <h2 id="series-title" class="section-title">初選系列</h2>
         <div class="series-grid" id="series-grid" role="group" aria-label="初選系列">
-          <button class="choice" type="button" data-series="iPhone 17" aria-pressed="false">iPhone 17</button>
-          <button class="choice" type="button" data-series="iPhone 16" aria-pressed="true">iPhone 16</button>
+          <button class="choice" type="button" data-series="iPhone 17" aria-pressed="true">iPhone 17</button>
+          <button class="choice" type="button" data-series="iPhone 16" aria-pressed="false">iPhone 16</button>
           <button class="choice" type="button" data-series="iPhone 15" aria-pressed="false">iPhone 15</button>
           <button class="choice" type="button" data-series="iPhone 14" aria-pressed="false">iPhone 14</button>
           <button class="choice" type="button" data-series="iPhone 13" aria-pressed="false">iPhone 13</button>
@@ -2392,24 +2439,24 @@
       <section class="model-section" id="model-section" aria-labelledby="model-title">
         <h2 id="model-title" class="section-title">選擇機型</h2>
         <div class="model-grid" id="model-grid" role="group" aria-label="選擇機型">
-          <button class="choice" type="button" data-model="iPhone 16 Pro Max" aria-pressed="true">iPhone 16 Pro Max</button>
-          <button class="choice" type="button" data-model="iPhone 16 Pro" aria-pressed="false">iPhone 16 Pro</button>
-          <button class="choice" type="button" data-model="iPhone 16 Plus" aria-pressed="false">iPhone 16 Plus</button>
-          <button class="choice" type="button" data-model="iPhone 16" aria-pressed="false">iPhone 16</button>
-          <button class="choice" type="button" data-model="iPhone 16e" aria-pressed="false">iPhone 16e</button>
+          <button class="choice" type="button" data-model="iPhone 17 Pro Max" aria-pressed="true">iPhone 17 Pro Max</button>
+          <button class="choice" type="button" data-model="iPhone 17 Pro" aria-pressed="false">iPhone 17 Pro</button>
+          <button class="choice" type="button" data-model="iPhone Air" aria-pressed="false">iPhone Air</button>
+          <button class="choice" type="button" data-model="iPhone 17" aria-pressed="false">iPhone 17</button>
+          <button class="choice" type="button" data-model="iPhone 17e" aria-pressed="false">iPhone 17e</button>
         </div>
       </section>
 
       <section class="battery-card" id="battery-card" aria-labelledby="battery-title">
-        <p class="battery-model" id="battery-model" aria-live="polite">iPhone 16 Pro Max · 電池更換</p>
+        <p class="battery-model" id="battery-model" aria-live="polite">iPhone 17 Pro Max · 電池更換</p>
         <h2 id="battery-title">兩種方案，依需求更換</h2>
         <p class="battery-price-note">實際價格以門市報價為準</p>
         <div class="battery-options" id="battery-options" role="group" aria-label="電池更換方案">
-          <button class="battery-option" type="button" data-plan="third-party" aria-pressed="false">
+          <button class="battery-option" type="button" data-plan="third-party" aria-pressed="true">
             <strong class="battery-option-title">副廠 BSMI 認證電池</strong>
             <span class="battery-warranty">保固 3 個月</span>
           </button>
-          <button class="battery-option" type="button" data-plan="apple" aria-pressed="true">
+          <button class="battery-option" type="button" data-plan="apple" aria-pressed="false">
             <strong class="battery-option-title">Apple 原廠電池</strong>
             <span class="battery-warranty">原廠零件・保固 3 個月</span>
           </button>
@@ -3298,6 +3345,10 @@ const blackboxPricing = (() => {
     const all=Object.keys(deviceCatalog.iPhone);
     return {base:all.slice(0,8),extra:all.slice(8)};
   }
+  function firstSelection(){
+    const series=Object.keys(deviceCatalog.iPhone)[0]||null;
+    return {series,model:deviceCatalog.iPhone[series]?.[0]||null};
+  }
   function batteryOptions(series,model){
     const rows=rowsFor('battery',series,model);
     if(sources.battery.rows.length||(sources.battery.ok&&sources.parts.rows.length)){
@@ -3385,7 +3436,7 @@ const blackboxPricing = (() => {
     })();
     return pending;
   }
-  return {load,groups,batteryOptions,renderBattery,priceMarkup,seriesLists,loading:()=>loading,revision:()=>revision,
+  return {load,groups,batteryOptions,renderBattery,priceMarkup,seriesLists,firstSelection,loading:()=>loading,revision:()=>revision,
     modelId:(series,model)=>modelsByName.get(JSON.stringify([series,model])),
     batteryLabel:(series,model,key)=>batteryOptions(series,model).find(x=>x.key===key)?.label||Object.values(batteryInfo).find(x=>x.key===key)?.label||key};
 })();
@@ -3435,12 +3486,13 @@ const blackboxPricing = (() => {
       const extraIPhoneSeries = () => blackboxPricing.seriesLists().extra;
 
       const state = {
-        device: 'iPhone',
-        series: 'iPhone 16',
-        model: 'iPhone 16 Pro Max',
-        plan: 'apple',
-        moreExpanded: false
+        device:'iPhone',
+        ...blackboxPricing.firstSelection(),
+        plan:null,
+        moreExpanded:false
       };
+      // 僅在使用者尚未主動選擇機型時，載入完成後更新為最新清單第一項。
+      let chosenPhoneModel=false;
       // 記住各裝置最近一次選取結果，返回時還原。
       const selections = {
         'iPhone': { series: state.series, model: state.model }
@@ -3560,6 +3612,7 @@ const blackboxPricing = (() => {
         if (!Object.prototype.hasOwnProperty.call(deviceCatalog, device) || device === state.device) return;
         rememberSelection();
         state.device = device;
+        state.plan=null;
         const seriesData = deviceCatalog[device];
         const saved = selections[device];
         state.series = saved && Object.prototype.hasOwnProperty.call(seriesData, saved.series)
@@ -3574,8 +3627,11 @@ const blackboxPricing = (() => {
         if (!button) return;
         const seriesData = deviceCatalog[state.device];
         const series = button.dataset.series;
-        if (!Object.prototype.hasOwnProperty.call(seriesData, series) || series === state.series) return;
+        if (!Object.prototype.hasOwnProperty.call(seriesData, series)) return;
+        if(state.device==='iPhone')chosenPhoneModel=true;
+        if(series===state.series)return;
         state.series = series;
+        state.plan=null;
         // 切換到新的系列，預選其第一個機型；電池卡立即更新。
         state.model = seriesData[series][0] || null;
         rememberSelection();
@@ -3593,6 +3649,8 @@ const blackboxPricing = (() => {
         if (!button) return;
         const models = deviceCatalog[state.device][state.series] || [];
         if (!models.includes(button.dataset.model)) return;
+        if(state.device==='iPhone')chosenPhoneModel=true;
+        if(state.model!==button.dataset.model)state.plan=null;
         state.model = button.dataset.model;
         rememberSelection();
         render();
@@ -3608,11 +3666,19 @@ const blackboxPricing = (() => {
       batteryOptions.addEventListener('click', event => {
         const button = event.target.closest('button[data-plan]');
         if (!button) return;
+        if(state.device==='iPhone')chosenPhoneModel=true;
         state.plan = button.dataset.plan;
         setPressed(batteryOptions, 'plan', state.plan);
       });
 
-      document.addEventListener('blackbox:prices-ready',render);
+      document.addEventListener('blackbox:prices-ready',()=>{
+        if(!chosenPhoneModel){
+          const first=blackboxPricing.firstSelection();
+          selections.iPhone={...first};
+          if(state.device==='iPhone'){Object.assign(state,first);state.plan=null;state.moreExpanded=false;}
+        }
+        render();
+      });
       render();
     })();
 
@@ -3654,7 +3720,7 @@ const blackboxBooking = (() => {
   }
   // 新增裝置時，系列及機型依目前清單順序自動選擇第一項。
   function newDraft(device = 'iPhone', series = baseSeries[0], model = deviceCatalog.iPhone[series]?.[0] || '') {
-    return { device, series: device === 'iPhone' ? series : null, model: device === 'iPhone' ? model : '', battery:null, items:new Set(), note:'', unknownModel:false };
+    return { device, series: device === 'iPhone' ? series : null, model: device === 'iPhone' ? model : '', battery:null, items:new Set(), note:'', unknownModel:false,selectionTouched:false };
   }
   // iPhone 維修項目預設僅展開螢幕；編輯既有裝置時一併展開已選項目所在分類。
   // 非 iPhone 目前只有「其他」單一分類，維持展開以方便填寫。
@@ -3998,7 +4064,9 @@ const blackboxBooking = (() => {
     const selected=event.target.closest('[data-book-series]');
     if (!selected) return;
     const series=selected.getAttribute('data-book-series');
-    if (!deviceCatalog.iPhone[series] || state.draft.series===series) return;
+    if (!deviceCatalog.iPhone[series]) return;
+    state.draft.selectionTouched=true;
+    if(state.draft.series===series)return;
     state.draft.series=series;
     state.draft.model=deviceCatalog.iPhone[series][0];
     state.draft.items.clear();state.draft.battery=null;
@@ -4012,6 +4080,7 @@ const blackboxBooking = (() => {
     const selected=event.target.closest('[data-book-model]');
     if (!selected) return;
     const next=selected.getAttribute('data-book-model');
+    state.draft.selectionTouched=true;
     if(next!==state.draft.model){
       state.draft.model=next;state.draft.items.clear();state.draft.battery=null;
       state.collapsed=defaultCollapsed('iPhone',[],state.draft.series,next);
@@ -4056,7 +4125,7 @@ const blackboxBooking = (() => {
       alternateDraft=null;
       state.editId=selected.id;
       state.draft={device:selected.device,series:selected.series,model:selected.model,battery:selected.battery,
-        items:new Set(selected.itemKeys||selected.items),note:selected.note,unknownModel:Boolean(selected.unknownModel)};
+        items:new Set(selected.itemKeys||selected.items),note:selected.note,unknownModel:Boolean(selected.unknownModel),selectionTouched:true};
       state.moreExpanded=extraSeries.includes(selected.series);
       state.collapsed=defaultCollapsed(selected.device,selected.itemKeys||selected.items,selected.series,selected.model);renderedDevice=null;
       setError('booking-device-error');renderDraft();
@@ -4080,6 +4149,7 @@ const blackboxBooking = (() => {
     const d=event.detail || {};
     if(d.device==='iPhone' && deviceCatalog.iPhone[d.series]?.includes(d.model)) {
       state.draft=newDraft('iPhone',d.series,d.model);
+      state.draft.selectionTouched=true;
       state.moreExpanded=extraSeries.includes(d.series);
     } else if(Object.prototype.hasOwnProperty.call(deviceCatalog,d.device) && d.device!=='iPhone') {
       state.draft=newDraft(d.device);
@@ -4094,18 +4164,27 @@ const blackboxBooking = (() => {
   document.addEventListener('blackbox:prices-ready',()=>{
     const lists=blackboxPricing.seriesLists();baseSeries=lists.base;extraSeries=lists.extra;
     const d=state.draft;
+    const normalizePhoneDraft=draft=>{
+      const untouched=!draft.selectionTouched&&!draft.battery&&!draft.items.size&&!draft.note.trim();
+      if(untouched||!deviceCatalog.iPhone[draft.series]){
+        const first=blackboxPricing.firstSelection();
+        draft.series=first.series;draft.model=first.model||'';draft.items.clear();draft.battery=null;
+      }else if(!deviceCatalog.iPhone[draft.series].includes(draft.model)){
+        draft.model=deviceCatalog.iPhone[draft.series][0]||'';draft.items.clear();draft.battery=null;
+      }
+    };
     if(d.device==='iPhone'){
-      if(!deviceCatalog.iPhone[d.series]){d.series=baseSeries[0];d.model=deviceCatalog.iPhone[d.series]?.[0]||'';d.items.clear();d.battery=null;}
-      else if(!deviceCatalog.iPhone[d.series].includes(d.model)){d.model=deviceCatalog.iPhone[d.series][0]||'';d.items.clear();d.battery=null;}
-      // 保持使用者初始草稿的合法選項；重新確認更新後的報價。
+      normalizePhoneDraft(d);
+      // 首次預選跟隨資料庫第一個項目；有效的手動選擇及維修草稿保留。
       state.collapsed=defaultCollapsed('iPhone',[...d.items],d.series,d.model);
+      state.moreExpanded=extraSeries.includes(d.series);
     }
-    // 其他設備模式中保存的前一個草稿也需校正系列及型號。
+    // 其他設備模式中保存的前一個草稿也跟隨相同規則。
     if(alternateDraft?.draft.device==='iPhone'){
       const a=alternateDraft.draft;
-      if(!deviceCatalog.iPhone[a.series]?.includes(a.model)){
-        alternateDraft=null;
-      }
+      normalizePhoneDraft(a);
+      alternateDraft.collapsed=defaultCollapsed('iPhone',[...a.items],a.series,a.model);
+      alternateDraft.moreExpanded=extraSeries.includes(a.series);
     }
     renderedDevice=null;renderDraft();renderCart();
   });
