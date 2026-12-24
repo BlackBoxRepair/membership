@@ -2749,6 +2749,89 @@ html[data-ui="master-trial"] .page :is(.bb-slide-dragging,.bb-slide-instant) :is
   }
 }
 
+
+/* BLACK BOX V34 — clear glass at rest, in transit and during a gesture.
+   Geometry is driven by one requestAnimationFrame spring per control; the
+   two inverse translations share the same continuously updated coordinates. */
+html[data-ui="master-trial"] .page :is(.segmented,.device-tabs,.booking-device-tabs,.bookings-tabs,.editorial-tabs) {
+  background:linear-gradient(180deg,#E5E5E9 0%,#EDEDF1 100%);
+  box-shadow:inset 0 1px 3px rgba(30,30,38,.10),inset 0 -1px 0 rgba(255,255,255,.85),0 0 0 1px rgba(37,37,45,.04);
+  border-color:transparent;
+}
+/* A pale fallback avoids a dark flash before JS initializes, and keeps
+   selection visible in a browser with no script or pointer support. */
+html[data-ui="master-trial"] .page :is(.segmented,.device-tabs,.booking-device-tabs,.bookings-tabs,.editorial-tabs):not(.bb-slide-ready) > button:is([aria-pressed="true"],[aria-selected="true"],[aria-current="page"]) {
+  color:#17171B;
+  background:linear-gradient(155deg,#FFFFFF,#F0F0F4);
+  box-shadow:inset 0 1px 1px #FFF,0 0 0 1px rgba(75,75,85,.14),0 2px 5px rgba(25,25,35,.11);
+}
+/* Uniform glass: the active mechanics no longer swap dark/light faces. */
+html[data-ui="master-trial"] .page .bb-slide-enabled:is(.bb-glass-pressed,.bb-glass-travel) {
+  --bb-glass-pad-x:0px;
+  --bb-glass-pad-y:0px;
+}
+html[data-ui="master-trial"] .page .bb-slide-enabled {
+  --bb-glass-pad-x:0px;
+  --bb-glass-pad-y:0px;
+  --bb-glass-glint:33%;
+}
+html[data-ui="master-trial"] .page .bb-slide-thumb,
+html[data-ui="master-trial"] .page .bb-slide-enabled:is(.bb-glass-pressed,.bb-glass-travel) .bb-slide-thumb {
+  background:linear-gradient(158deg,#FFFFFF 0%,#F3F3F7 43%,#F9F9FC 72%,#E7E7EF 100%);
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.97),inset 0 -1px 2px rgba(255,255,255,.8),inset 1px 0 2px rgba(255,255,255,.46),0 0 0 1px rgba(80,80,98,.16),0 2px 4px rgba(24,24,36,.095),0 5px 11px rgba(24,24,36,.085);
+  /* JS owns geometry, so a new pointer event never restarts a CSS transition. */
+  transition:box-shadow 190ms cubic-bezier(.2,.7,.3,1);
+}
+html[data-ui="master-trial"] .page .bb-slide-enabled:is(.bb-glass-pressed,.bb-glass-travel) .bb-slide-thumb {
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.98),inset 0 -1px 2px rgba(255,255,255,.84),inset 1px 0 2px rgba(255,255,255,.5),0 0 0 1px rgba(80,80,98,.17),0 3px 7px rgba(24,24,36,.11),0 7px 17px rgba(24,24,36,.13);
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  html[data-ui="master-trial"] .page .bb-slide-thumb,
+  html[data-ui="master-trial"] .page .bb-slide-enabled:is(.bb-glass-pressed,.bb-glass-travel) .bb-slide-thumb {
+    /* A lighter filter is cheaper to move than V33's strong multi-filter lens.
+       The pearl gradient and highlights let the substrate read through it. */
+    -webkit-backdrop-filter:blur(5px) saturate(120%);
+    backdrop-filter:blur(5px) saturate(120%);
+    background:linear-gradient(158deg,rgba(255,255,255,.77),rgba(242,242,249,.42) 42%,rgba(255,255,255,.58) 72%,rgba(224,224,235,.52));
+  }
+}
+html[data-ui="master-trial"] .page .bb-slide-thumb::before,
+html[data-ui="master-trial"] .page .bb-slide-enabled:is(.bb-glass-pressed,.bb-glass-travel) .bb-slide-thumb::before {
+  background:radial-gradient(ellipse at var(--bb-glass-glint) -15%,rgba(255,255,255,.91),rgba(255,255,255,.39) 24%,transparent 61%),
+             linear-gradient(171deg,rgba(255,255,255,.38),transparent 34%,transparent 77%,rgba(255,255,255,.35));
+}
+html[data-ui="master-trial"] .page .bb-slide-thumb::after,
+html[data-ui="master-trial"] .page .bb-slide-enabled:is(.bb-glass-pressed,.bb-glass-travel) .bb-slide-thumb::after {
+  border-color:rgba(255,255,255,.82);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -1px 1px rgba(91,91,111,.11);
+}
+html[data-ui="master-trial"] .page .bb-slide-label,
+html[data-ui="master-trial"] .page .bb-slide-enabled:is(.bb-glass-pressed,.bb-glass-travel) .bb-slide-label {
+  color:#17171B;
+  text-shadow:0 1px 1px rgba(255,255,255,.55);
+}
+html[data-ui="master-trial"] .page .bb-slide-labels { transition:none; }
+html[data-ui="master-trial"] .page .bb-slide-dragging :is(.bb-slide-thumb,.bb-slide-labels) {
+  transition:box-shadow 190ms cubic-bezier(.2,.7,.3,1);
+}
+html[data-ui="master-trial"] .page .bb-slide-instant :is(.bb-slide-thumb,.bb-slide-labels) { transition:none; }
+@media (prefers-reduced-motion:reduce) {
+  html[data-ui="master-trial"] .page :is(.bb-slide-thumb,.bb-slide-labels) { transition:none; }
+}
+@media (forced-colors:active) {
+  html[data-ui="master-trial"] .page .bb-slide-ready > .bb-slide-thumb { visibility:hidden; }
+  html[data-ui="master-trial"] .page .bb-slide-ready > button:is([aria-pressed="true"],[aria-selected="true"],[aria-current="page"]) {
+    background:Highlight;color:HighlightText;outline:2px solid Highlight;outline-offset:-2px;
+  }
+}
+@media print {
+  html[data-ui="master-trial"] .page .bb-slide-thumb,
+  html[data-ui="master-trial"] .page .bb-slide-enabled:is(.bb-glass-pressed,.bb-glass-travel) .bb-slide-thumb {
+    -webkit-backdrop-filter:none;backdrop-filter:none;background:#FAFAFC;
+  }
+}
+/* End V34 clear glass. */
+
 </style>
 </head>
 <body>
@@ -5701,26 +5784,113 @@ blackboxPricing.load();
     let suppressTimer = 0;
     let instantFrame = 0;
     let cachedLayout = '';
-    // V33: glass is a temporary presentation state only.
+    // V34: one display-synchronized spring, carrying the current position
+    // across rapid taps, width changes and drag release. Only the original
+    // buttons hold selection state; these values are purely visual.
     let lastButton = null;
     let glassTimer = 0;
     const motionOK = () => !window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const goal = {x:0,y:0,w:0,h:0,padX:0,padY:0,glint:33};
+    const keys = Object.keys(goal);
+    let visual = null, speed = {}, motionFrame = 0, lastFrame = 0;
+    const written = {};
+    const property = {x:'--bb-slide-x',y:'--bb-slide-y',w:'--bb-slide-w',h:'--bb-slide-h',
+      padX:'--bb-glass-pad-x',padY:'--bb-glass-pad-y',glint:'--bb-glass-glint'};
+
+    function paintMotion() {
+      if (!visual) return;
+      // Avoid unnecessary style writes, particularly while only the highlight
+      // or width is settling. Counter-translated labels share the same vars.
+      keys.forEach(key => {
+        const val = key === 'glint' ? visual[key].toFixed(1)+'%' : px(visual[key]);
+        if (written[key] === val) return;
+        track.style.setProperty(property[key],val);
+        written[key] = val;
+      });
+    }
+    function cancelMotion() {
+      cancelAnimationFrame(motionFrame);
+      motionFrame = 0;
+      lastFrame = 0;
+    }
+    function snapMotion() {
+      cancelMotion();
+      visual = {...goal};
+      keys.forEach(key => speed[key] = 0);
+      paintMotion();
+    }
+    function scheduleMotion() {
+      if (!visual) return;
+      if (!motionOK()) { snapMotion(); return; }
+      if (!motionFrame) motionFrame = requestAnimationFrame(tickMotion);
+    }
+    function tickMotion(now) {
+      motionFrame = 0;
+      if (!visual) return;
+      if (!motionOK()) { snapMotion(); return; }
+      // Use actual display cadence (60 Hz and ProMotion), with substeps for
+      // numerical stability and a clamp against inactive-tab time jumps.
+      const dt = Math.max(.001,Math.min(.032,lastFrame ? (now-lastFrame)/1000 : 1/60));
+      lastFrame = now;
+      const following = Boolean(gesture && gesture.dragging);
+      if (following) {
+        // Very short time constant for coordinates: close finger follow,
+        // while filtering small jumps. Reflection/stretch ease more gently.
+        keys.forEach(key => {
+          const optical = key === 'padX' || key === 'padY' || key === 'glint';
+          const blend = 1-Math.exp(-dt/(optical ? .045 : .009));
+          const previous = visual[key];
+          visual[key] += (goal[key]-visual[key])*blend;
+          speed[key] = Math.max(-360,Math.min(360,(visual[key]-previous)/dt));
+        });
+      } else {
+        // A near-critically damped spring on release/tap. No discontinuous
+        // CSS transform or secondary delayed snap is applied.
+        const steps = Math.max(1,Math.ceil(dt/.0075));
+        const step = dt/steps;
+        for (let i=0;i<steps;i++) {
+          keys.forEach(key => {
+            const optical = key === 'padX' || key === 'padY' || key === 'glint';
+            const k = optical ? 320 : 410;
+            const damping = optical ? 35 : 35;
+            speed[key] = (speed[key] || 0) + (k*(goal[key]-visual[key])-damping*(speed[key]||0))*step;
+            visual[key] += speed[key]*step;
+            if (key==='w' || key==='h' || key==='padX' || key==='padY') {
+              if (visual[key]<0) { visual[key]=0; speed[key]=0; }
+            }
+            if (key==='glint') {
+              if (visual[key]<12 || visual[key]>88) {
+                visual[key]=Math.max(12,Math.min(88,visual[key])); speed[key]=0;
+              }
+            }
+          });
+        }
+      }
+      const settled = keys.every(key => Math.abs(goal[key]-visual[key])<.035 && Math.abs(speed[key]||0)<.9);
+      if (settled) { snapMotion(); return; }
+      paintMotion();
+      motionFrame = requestAnimationFrame(tickMotion);
+    }
+    function setOptics(x,y,glint=33) {
+      goal.padX=motionOK()?x:0;
+      goal.padY=motionOK()?y:0;
+      goal.glint=motionOK()?glint:33;
+      scheduleMotion();
+    }
+    function resetOptics() { setOptics(0,0,33); }
     function clearTravel() {
       clearTimeout(glassTimer);
       track.classList.remove('bb-glass-travel');
-    }
-    function resetOptics() {
-      track.style.setProperty('--bb-glass-stretch','0px');
-      track.style.setProperty('--bb-glass-glint','28%');
     }
     function showTravel() {
       if (!motionOK()) return;
       clearTimeout(glassTimer);
       track.classList.add('bb-glass-travel');
+      setOptics(2.0,1.8,44);
       glassTimer = setTimeout(() => {
         track.classList.remove('bb-glass-travel');
         resetOptics();
-      },340);
+      },135);
     }
 
     function measure() {
@@ -5734,12 +5904,11 @@ blackboxPricing.load();
         return { button, x:r.left-left, y:r.top-top, w:r.width, h:r.height, center:r.left-left+r.width/2 };
       }).filter(box => box.w > 0 && box.h > 0).sort((a,b) => a.center-b.center);
     }
-    function setThumb(box) {
+    function setThumb(box, instant = false) {
       if (!box) return;
-      track.style.setProperty('--bb-slide-x',px(box.x));
-      track.style.setProperty('--bb-slide-y',px(box.y));
-      track.style.setProperty('--bb-slide-w',px(box.w));
-      track.style.setProperty('--bb-slide-h',px(box.h));
+      goal.x=box.x;goal.y=box.y;goal.w=box.w;goal.h=box.h;
+      if (instant || !visual) snapMotion();
+      else scheduleMotion();
     }
     function drawLabels(boxes) {
       const stamp = boxes.map(box => [
@@ -5774,7 +5943,9 @@ blackboxPricing.load();
         lastButton = null;
         clearTravel();
         track.classList.remove('bb-slide-ready','bb-glass-pressed');
-        resetOptics();
+        cancelMotion();
+        visual=null;
+        goal.padX=0;goal.padY=0;goal.glint=33;
         return;
       }
       drawLabels(boxes);
@@ -5786,7 +5957,7 @@ blackboxPricing.load();
         // Opening a previously hidden SPA page or resizing must not cause a
         // stray animation from x=0. Flush this position before enabling motion.
         track.classList.add('bb-slide-instant');
-        setThumb(chosen);
+        setThumb(chosen,true);
         track.classList.add('bb-slide-ready');
         ready = true;
         thumb.getBoundingClientRect();
@@ -5840,9 +6011,8 @@ blackboxPricing.load();
         ? drag.center + event.clientX - drag.startX : drag.position;
       const target = commit && drag.boxes.length ? nearest(drag.boxes,pos).button : null;
       blockTrailingClick();
-      // Flush the still-expanded lens, then restore the spring transition
-      // before releasing its stretch so it settles instead of jumping.
-      thumb.getBoundingClientRect();
+      // Keep measured visual position and velocity; the same spring now
+      // eases both the geometry and lift back to the selected target.
       track.classList.remove('bb-slide-dragging','bb-slide-instant','bb-glass-pressed');
       resetOptics();
       try {
@@ -5851,6 +6021,8 @@ blackboxPricing.load();
       // Programmatic click runs exactly the original business logic. The
       // browser's trailing physical click is blocked below, not this click.
       if (target && target !== active() && enabled(target)) target.click();
+      // Release already has its own lift; suppress the extra tap-travel pulse.
+      lastButton = active();
       sync(true);
     }
     function move(event) {
@@ -5878,9 +6050,8 @@ blackboxPricing.load();
         const now = Number.isFinite(event.timeStamp) ? event.timeStamp : Date.now();
         const elapsed = Math.max(10,now-gesture.lastTime);
         const velocity = (dx-gesture.lastDX)/elapsed;
-        const stretch = Math.min(6,Math.abs(velocity)*2.5);
-        track.style.setProperty('--bb-glass-stretch',px(stretch));
-        track.style.setProperty('--bb-glass-glint', Math.max(14,Math.min(86,50+velocity*15)).toFixed(1)+'%');
+        const stretch = Math.min(3.0,Math.abs(velocity)*1.4);
+        setOptics(3.0+stretch,3.2,Math.max(21,Math.min(79,50+velocity*10)));
         gesture.lastDX=dx;
         gesture.lastTime=now;
       }
@@ -5904,11 +6075,10 @@ blackboxPricing.load();
         startX:event.clientX,startY:event.clientY,dragging:false,
         lastDX:0,lastTime:Number.isFinite(event.timeStamp)?event.timeStamp:Date.now()
       };
-      // Touching the current option immediately reveals the floating glass,
-      // even before the movement reaches the drag threshold.
+      // The material is always glass; a touch adds a smoothly animated lift.
       clearTravel();
-      resetOptics();
       track.classList.add('bb-glass-pressed');
+      setOptics(3.0,3.2,39);
       window.addEventListener('pointermove',move,{passive:false});
       window.addEventListener('pointerup',up);
       window.addEventListener('pointercancel',cancel);
