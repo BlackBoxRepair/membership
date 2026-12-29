@@ -3169,9 +3169,24 @@ html[data-ui="master-trial"] .member-dashboard-view .dashboard-gauge-label {
 }
 
 
-/* V51 — static service introduction, naturally scrolls away before the service tabs pin. */
+/* V52 — generous breathing room and a single gentle entrance as the intro enters the viewport. */
 .home-view .services .bb-service-intro{
-  margin:10px 0 24px;text-align:center;
+  margin:0;text-align:center;padding:clamp(44px,13vw,58px) 0 clamp(44px,12vw,56px);
+}
+.home-view .bb-service-intro[data-reveal] > :is(h2,p){
+  transition:opacity .72s ease,transform .72s cubic-bezier(.22,.75,.25,1);
+}
+.home-view .bb-service-intro[data-reveal] > p{transition-delay:.09s}
+.home-view .bb-service-intro[data-reveal="pending"] > :is(h2,p){
+  opacity:0;transform:translateY(28px);
+}
+.home-view .bb-service-intro[data-reveal="shown"] > :is(h2,p){
+  opacity:1;transform:translateY(0);
+}
+@media(prefers-reduced-motion:reduce){
+  .home-view .bb-service-intro[data-reveal] > :is(h2,p){
+    opacity:1;transform:none;transition:none;
+  }
 }
 /* V50 — each full-bleed scene is the background, with the complete service flow on top. */
 .home-view .bb-service-track{
@@ -3194,8 +3209,8 @@ html[data-ui="master-trial"] .member-dashboard-view .dashboard-gauge-label {
 .home-view .bb-service-track[data-ready="true"] .bb-service-stage{flex:1 1 0;min-height:0}
 .home-view .bb-service-panel{
   position:relative;min-width:0;min-height:clamp(475px,135vw,620px);
-  display:flex;flex-direction:column;justify-content:flex-end;align-items:center;
-  padding-top:140px;padding-bottom:18px;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding-top:18px;padding-bottom:18px;
 }
 .home-view .bb-service-track[data-ready="true"] .bb-service-panel{
   position:absolute;inset:0;min-height:0;padding-top:0;padding-bottom:0;pointer-events:none;
@@ -3218,7 +3233,7 @@ html[data-ui="master-trial"] .member-dashboard-view .dashboard-gauge-label {
 }
 .home-view .bb-service-diagram{
   position:relative;z-index:10;text-align:left;color:#fff;
-  width:min(100%,350px);margin:0 auto clamp(10px,2.3vh,22px);
+  width:min(100%,350px);margin:0 auto;
   padding:15px 13px;border-radius:13px;
   background:rgba(15,17,19,.86);
   border:1px solid rgba(255,255,255,.16);
@@ -3266,7 +3281,7 @@ html[data-ui="master-trial"] .member-dashboard-view .dashboard-gauge-label {
 .home-view .bb-service-branch:nth-child(2) .bb-service-route>li::after{background:rgba(255,255,255,.18)}
 @media(max-height:700px){
   .home-view .bb-service-stage{margin-top:6px}
-  .home-view .bb-service-diagram{padding:12px 11px;margin-bottom:12px}
+  .home-view .bb-service-diagram{padding:12px 11px;margin-bottom:0}
   .home-view .bb-service-route{gap:4px}
   .home-view .bb-service-route>li:not(:last-child)::after{bottom:-11px}
   .home-view .bb-service-branches{margin-top:7px;padding-top:7px}
@@ -6875,6 +6890,28 @@ blackboxPricing.load();
   if('ResizeObserver' in window)new ResizeObserver(schedule).observe(pin);
   if('MutationObserver' in window)new MutationObserver(schedule).observe(home,{attributes:true,attributeFilter:['hidden']});
   configure();
+})();
+</script>
+
+
+<script>
+/* V52 — viewport-triggered, one-time title/description slide-up; safe without motion or IO. */
+(()=>{
+  'use strict';
+  const intro=document.querySelector('.home-view .bb-service-intro');
+  if(!intro||!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const title=intro.querySelector('h2')||intro;
+  const rect=title.getBoundingClientRect();
+  // Restored scroll position / back navigation: do not hide text already in view or above.
+  if(rect.top<window.innerHeight*.88)return;
+  const observer=new IntersectionObserver(entries=>{
+    if(entries.some(entry=>entry.isIntersecting)){
+      intro.dataset.reveal='shown';
+      observer.disconnect();
+    }
+  },{root:null,rootMargin:'0px 0px -10% 0px',threshold:.1});
+  intro.dataset.reveal='pending';
+  observer.observe(title);
 })();
 </script>
 
