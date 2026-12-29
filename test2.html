@@ -3004,21 +3004,11 @@ html[data-ui="master-trial"] .member-dashboard-view .dashboard-gauge-label {
 }
 .home-view .bb-cine-visual{
   position:absolute;inset:0;overflow:hidden;isolation:isolate;pointer-events:none;
-  /* Actual alpha feathering reveals the existing site background through the image. */
-  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 77%,transparent 100%),linear-gradient(to right,transparent 0%,#000 7%,#000 93%,transparent 100%);
+  /* V47: top-edge feather only; the sides and bottom stay fully opaque. */
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 100%);
   -webkit-mask-repeat:no-repeat;
-  -webkit-mask-composite:source-in;
-  mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 77%,transparent 100%),linear-gradient(to right,transparent 0%,#000 7%,#000 93%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 100%);
   mask-repeat:no-repeat;
-  mask-composite:intersect;
-}
-@supports not (mask-composite:intersect) {
-  @supports not (-webkit-mask-composite:source-in) {
-    .home-view .bb-cine-visual{
-      -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 77%,transparent 100%);
-      mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 77%,transparent 100%);
-    }
-  }
 }
 .home-view .bb-cine-shot,.home-view .bb-cine-door-system{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .home-view .bb-cine-shot{opacity:0;will-change:opacity,clip-path}
@@ -3215,18 +3205,11 @@ html[data-ui="master-trial"] .member-dashboard-view .dashboard-gauge-label {
 .home-view .bb-quality-visual{
   position:relative;flex:1 1 0%;min-height:0;max-height:min(130vw,535px);
   container-type:size;overflow:hidden;isolation:isolate;pointer-events:none;
-  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 13%,#000 78%,transparent 100%),linear-gradient(to right,transparent 0%,#000 6%,#000 94%,transparent 100%);
-  -webkit-mask-repeat:no-repeat;-webkit-mask-composite:source-in;
-  mask-image:linear-gradient(to bottom,transparent 0%,#000 13%,#000 78%,transparent 100%),linear-gradient(to right,transparent 0%,#000 6%,#000 94%,transparent 100%);
-  mask-repeat:no-repeat;mask-composite:intersect;
-}
-@supports not (mask-composite:intersect){
-  @supports not (-webkit-mask-composite:source-in){
-    .home-view .bb-quality-visual{
-      -webkit-mask-image:linear-gradient(to bottom,transparent,#000 13%,#000 78%,transparent);
-      mask-image:linear-gradient(to bottom,transparent,#000 13%,#000 78%,transparent);
-    }
-  }
+  /* V47: top-edge feather only; the sides and bottom stay fully opaque. */
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 13%,#000 100%);
+  -webkit-mask-repeat:no-repeat;
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 13%,#000 100%);
+  mask-repeat:no-repeat;
 }
 .home-view .bb-quality-shot{position:absolute;inset:0;overflow:hidden;opacity:0;pointer-events:none;will-change:opacity;}
 .home-view .bb-quality-shot:first-child{opacity:1}
