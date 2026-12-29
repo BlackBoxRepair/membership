@@ -3100,6 +3100,84 @@ html[data-ui="master-trial"] .member-dashboard-view .dashboard-gauge-label {
 }
 
 
+/* V42 — the entire first-screen composition remains fixed until the movie is complete.
+   The picture expands to the actual space under the existing headline and actions. */
+.home-view .bb-hero-track {
+  --bb-pin-height:100vh;
+  --bb-pin-distance:clamp(1500px,245vh,2150px);
+  position:relative;min-width:0;
+}
+@supports(height:100svh){
+  .home-view .bb-hero-track{--bb-pin-distance:clamp(1500px,245svh,2150px)}
+}
+@supports(height:100dvh){
+  .home-view .bb-hero-track{--bb-pin-height:100dvh}
+}
+.home-view .bb-hero-track[data-ready="true"]{
+  min-height:calc(var(--bb-pin-height) + var(--bb-pin-distance));
+}
+.home-view .bb-hero-track[data-ready="true"] .bb-hero-pin{
+  position:sticky;top:0;z-index:2;isolation:isolate;
+  height:var(--bb-pin-height);display:flex;flex-direction:column;
+  min-height:0;min-width:0;overflow:visible;
+}
+.home-view .bb-hero-track[data-ready="true"] .bb-hero-pin > :is(h1,.hero-description,.hero-actions){
+  flex:0 0 auto;
+}
+.home-view .bb-hero-track[data-ready="true"] .bb-cine-story{
+  flex:1 1 0%;min-height:0;display:flex;flex-direction:column;
+}
+.home-view .bb-hero-track[data-ready="true"] .bb-cine-stage{
+  position:relative;top:auto;flex:1 1 0%;height:auto;min-height:0;
+}
+.home-view .bb-hero-track[data-ready="true"] .bb-cine-frame{
+  flex:1 1 0%;height:auto;min-height:0;
+}
+/* The following services row remains in normal document flow, just beyond the pin. */
+.home-view .hero + .services{margin-top:24px}
+@media(max-height:560px){
+  .home-view .bb-hero-track[data-ready="true"] .bb-hero-pin > h1{
+    margin-top:10px;font-size:clamp(27px,7.7vw,36px);line-height:1.13;
+  }
+  .home-view .bb-hero-track[data-ready="true"] .hero-description{
+    margin-top:7px;font-size:13px;line-height:1.38;
+  }
+  .home-view .bb-hero-track[data-ready="true"] .hero-actions{margin-top:13px;gap:10px}
+  .home-view .bb-hero-track[data-ready="true"] .hero-actions .pill-button{
+    min-height:38px;min-width:115px;padding:7px 16px;font-size:13px;
+  }
+  .home-view .bb-hero-track[data-ready="true"] .bb-cine-story{margin-top:10px}
+  .home-view .bb-hero-track[data-ready="true"] .bb-cine-procedure{
+    padding:9px 10px;border-radius:10px;
+  }
+  .home-view .bb-hero-track[data-ready="true"] .bb-cine-procedure h2{font-size:15px;margin-bottom:7px}
+  .home-view .bb-hero-track[data-ready="true"] .bb-cine-procedure ol{gap:5px}
+  .home-view .bb-hero-track[data-ready="true"] .bb-cine-procedure strong{font-size:12px}
+  .home-view .bb-hero-track[data-ready="true"] .bb-cine-procedure small{font-size:10px}
+}
+@media(max-height:380px){
+  .home-view .bb-hero-track[data-ready="true"] .bb-hero-pin > h1{font-size:23px;margin-top:5px}
+  .home-view .bb-hero-track[data-ready="true"] .hero-description{margin-top:5px;font-size:11px;line-height:1.3}
+  .home-view .bb-hero-track[data-ready="true"] .hero-actions{margin-top:8px}
+  .home-view .bb-hero-track[data-ready="true"] .hero-actions .pill-button{min-height:32px;padding:5px 12px;font-size:11px}
+  .home-view .bb-hero-track[data-ready="true"] .bb-cine-story{margin-top:6px}
+  .home-view .bb-hero-track[data-ready="true"] .bb-cine-opening h2,
+  .home-view .bb-hero-track[data-ready="true"] .bb-cine-ending h2{font-size:20px;margin-bottom:5px}
+  .home-view .bb-hero-track[data-ready="true"] .bb-cine-opening p,
+  .home-view .bb-hero-track[data-ready="true"] .bb-cine-ending p{font-size:11px;line-height:1.3}
+  .home-view .bb-hero-track[data-ready="true"] .bb-cine-procedure{padding:6px 8px}
+  .home-view .bb-hero-track[data-ready="true"] .bb-cine-procedure h2{font-size:13px;margin-bottom:5px}
+  .home-view .bb-hero-track[data-ready="true"] .bb-cine-procedure ol{gap:4px}
+  .home-view .bb-hero-track[data-ready="true"] .bb-cine-procedure strong{font-size:11px}
+  .home-view .bb-hero-track[data-ready="true"] .bb-cine-procedure small{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  .home-view .bb-hero-track[data-ready="true"]{min-height:0}
+  .home-view .bb-hero-track[data-ready="true"] .bb-hero-pin{
+    position:relative;top:auto;height:auto;display:block;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -3117,52 +3195,57 @@ html[data-ui="master-trial"] .member-dashboard-view .dashboard-gauge-label {
 
     <main class="content">
       <section class="hero" aria-labelledby="hero-title">
-        <h1 id="hero-title">維修跨世代<br>科技生活<sup>+</sup></h1>
-        <p class="hero-description">手機、平板、筆電、Apple Watch維修。<br>先查價格，再決定修不修。</p>
-        <div class="hero-actions">
-          <!-- 同一 HTML 內的維修價格頁，透過 hash 導覽。 -->
-          <a class="pill pill-dark pill-button" href="#repair-price">維修價格</a>
-          <a class="pill pill-button" href="#booking">線上預約</a>
-        </div>
-        <!-- V39 — scroll-scrubbed journey in the original 16 Pro stage position. -->
-        <div class="bb-cine-story" id="bb-cine-story" aria-label="走進黑盒子維修中心">
-          <div class="bb-cine-stage" id="bb-cine-stage">
-            <div class="bb-cine-frame" id="bb-cine-frame" role="group" aria-label="從維修中心入口，深入維修台與顯微鏡下的設備">
-              <div class="bb-cine-visual" aria-hidden="true">
-                <div class="bb-cine-shot"><div class="bb-cine-world bb-tile-0"></div></div>
-                <div class="bb-cine-shot"><div class="bb-cine-world bb-tile-1"></div></div>
-                <div class="bb-cine-shot"><div class="bb-cine-world bb-tile-2"></div></div>
-                <div class="bb-cine-shot"><div class="bb-cine-world bb-tile-3"></div></div>
-                <div class="bb-cine-shot"><div class="bb-cine-world bb-tile-4"></div></div>
-                <div class="bb-cine-shot"><div class="bb-cine-world bb-tile-5"></div></div>
-                <div class="bb-cine-door-system" aria-hidden="true">
-                  <div class="bb-cine-door-window">
-                    <div class="bb-cine-door-mask">
-                      <div class="bb-cine-door-leaf left"></div>
-                      <div class="bb-cine-door-leaf right"></div>
+        <!-- V42: pin the original heading, actions and cinematic scene together. -->
+        <div class="bb-hero-track" id="bb-hero-track">
+          <div class="bb-hero-pin" id="bb-hero-pin">
+            <h1 id="hero-title">維修跨世代<br>科技生活<sup>+</sup></h1>
+            <p class="hero-description">手機、平板、筆電、Apple Watch維修。<br>先查價格，再決定修不修。</p>
+            <div class="hero-actions">
+              <!-- 同一 HTML 內的維修價格頁，透過 hash 導覽。 -->
+              <a class="pill pill-dark pill-button" href="#repair-price">維修價格</a>
+              <a class="pill pill-button" href="#booking">線上預約</a>
+            </div>
+            <!-- V39 — scroll-scrubbed journey in the original 16 Pro stage position. -->
+            <div class="bb-cine-story" id="bb-cine-story" aria-label="走進黑盒子維修中心">
+              <div class="bb-cine-stage" id="bb-cine-stage">
+                <div class="bb-cine-frame" id="bb-cine-frame" role="group" aria-label="從維修中心入口，深入維修台與顯微鏡下的設備">
+                  <div class="bb-cine-visual" aria-hidden="true">
+                    <div class="bb-cine-shot"><div class="bb-cine-world bb-tile-0"></div></div>
+                    <div class="bb-cine-shot"><div class="bb-cine-world bb-tile-1"></div></div>
+                    <div class="bb-cine-shot"><div class="bb-cine-world bb-tile-2"></div></div>
+                    <div class="bb-cine-shot"><div class="bb-cine-world bb-tile-3"></div></div>
+                    <div class="bb-cine-shot"><div class="bb-cine-world bb-tile-4"></div></div>
+                    <div class="bb-cine-shot"><div class="bb-cine-world bb-tile-5"></div></div>
+                    <div class="bb-cine-door-system" aria-hidden="true">
+                      <div class="bb-cine-door-window">
+                        <div class="bb-cine-door-mask">
+                          <div class="bb-cine-door-leaf left"></div>
+                          <div class="bb-cine-door-leaf right"></div>
+                        </div>
+                      </div>
                     </div>
+                    <div class="bb-cine-vignette" aria-hidden="true"></div>
+                  </div>
+                  <div class="bb-cine-opening">
+                    <h2>走進黑盒子。</h2>
+                    <p>每一次修復，都從這裡開始。</p>
+                  </div>
+                  <div class="bb-cine-procedure" aria-hidden="true">
+                    <h2>維修程序</h2>
+                    <ol>
+                      <li><strong>故障排查</strong><small>確認異常原因</small></li>
+                      <li><strong>精密修復</strong><small>處理故障元件</small></li>
+                      <li><strong>修後驗證</strong><small>再次確認功能</small></li>
+                    </ol>
+                  </div>
+                  <div class="bb-cine-ending" aria-hidden="true">
+                    <h2>深入每一個細節。</h2>
+                    <p>專業儀器設備＋嚴格的技術訓練，讓每一次的維修精準到位。</p>
                   </div>
                 </div>
-                <div class="bb-cine-vignette" aria-hidden="true"></div>
-              </div>
-              <div class="bb-cine-opening">
-                <h2>走進黑盒子。</h2>
-                <p>每一次修復，都從這裡開始。</p>
-              </div>
-              <div class="bb-cine-procedure" aria-hidden="true">
-                <h2>維修程序</h2>
-                <ol>
-                  <li><strong>故障排查</strong><small>確認異常原因</small></li>
-                  <li><strong>精密修復</strong><small>處理故障元件</small></li>
-                  <li><strong>修後驗證</strong><small>再次確認功能</small></li>
-                </ol>
-              </div>
-              <div class="bb-cine-ending" aria-hidden="true">
-                <h2>深入每一個細節。</h2>
-                <p>專業儀器設備＋嚴格的技術訓練，讓每一次的維修精準到位。</p>
+    
               </div>
             </div>
-
           </div>
         </div>
       </section>
@@ -6459,8 +6542,8 @@ blackboxPricing.load();
 /* V39 — scroll acts as the camera timeline, not a photo slider. No wheel/touch interception. */
 (()=>{
  'use strict';
- const home=document.getElementById('home'),story=document.getElementById('bb-cine-story'),stage=document.getElementById('bb-cine-stage');
- if(!home||!story||!stage)return;
+ const home=document.getElementById('home'),story=document.getElementById('bb-cine-story'),stage=document.getElementById('bb-cine-stage'),track=document.getElementById('bb-hero-track'),pin=document.getElementById('bb-hero-pin');
+ if(!home||!story||!stage||!track||!pin)return;
  const shots=[...story.querySelectorAll('.bb-cine-shot')],worlds=[...story.querySelectorAll('.bb-cine-world')];
  const doorSystem=story.querySelector('.bb-cine-door-system'),doorLeaves=[...story.querySelectorAll('.bb-cine-door-leaf')];
  const opening=story.querySelector('.bb-cine-opening'),ending=story.querySelector('.bb-cine-ending');
@@ -6470,8 +6553,8 @@ blackboxPricing.load();
  const ease=x=>{x=clamp(x);return x*x*(3-2*x);};
  const t=(p,a,b)=>clamp((p-a)/(b-a)),e=(p,a,b)=>ease(t(p,a,b));
  const fade=(p,a,b)=>1-e(p,a,b);
- const top=()=>parseFloat(getComputedStyle(stage).top)||0;
- const distance=()=>Math.max(1,story.offsetHeight-stage.offsetHeight);
+ const top=()=>parseFloat(getComputedStyle(pin).top)||0;
+ const distance=()=>Math.max(1,track.offsetHeight-pin.offsetHeight);
  let raf=0,manual=0,lastP=0;
  function setAlpha(el,alpha){
   alpha=clamp(alpha);el.style.opacity=alpha.toFixed(4);
@@ -6549,18 +6632,18 @@ blackboxPricing.load();
  function tick(){
   raf=0;if(home.hidden||!story.getClientRects().length)return;
   if(motion.matches){staticFrame(manual);return}
-  const r=story.getBoundingClientRect();paint((top()-r.top)/distance());
+  const r=track.getBoundingClientRect();paint((top()-r.top)/distance());
  }
  function schedule(){if(!raf)raf=requestAnimationFrame(tick)}
  function changed(){
-  story.dataset.ready=motion.matches?'false':'true';
+  track.dataset.ready=motion.matches?'false':'true';
   if(motion.matches){manual=lastP<.31?0:lastP<.515?1:lastP<.865?2:3;staticFrame(manual)}
   schedule();
  }
  window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule,{passive:true});
  window.addEventListener('hashchange',schedule);window.addEventListener('pageshow',schedule);
  if(motion.addEventListener)motion.addEventListener('change',changed);else if(motion.addListener)motion.addListener(changed);
- if('ResizeObserver'in window)new ResizeObserver(schedule).observe(stage);
+ if('ResizeObserver'in window)new ResizeObserver(schedule).observe(pin);
  if('MutationObserver'in window)new MutationObserver(schedule).observe(home,{attributes:true,attributeFilter:['hidden']});
  changed();
 })();
