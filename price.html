@@ -18,7 +18,17 @@
   <meta property="og:url" content="https://blackboxrepair.github.io/bookingonline/" />
 
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f5f5f7;color:#19191c;font:16px/1.5 "TASA Explorer","PingFang TC","Microsoft JhengHei",sans-serif}main,header,footer>div{max-width:560px;margin:auto;padding:0 16px}header,footer>div,.row,.plan,.store-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}header{height:62px;font-weight:850}header img{max-height:34px;max-width:165px}a{color:inherit;text-decoration:none;font-weight:700}header a:last-child,summary{font-size:14px}section,.store-section{margin:14px 0;background:white;padding:20px;border-radius:24px}h1,h2,h3,p{margin:0}h1{font-size:clamp(19px,5vw,25px)}h2{font-size:21px}h3{font-size:17px;margin:14px 0 8px}button,input{font:inherit;color:inherit;border:1px solid #dedee3;border-radius:13px;background:white;padding:10px;min-height:46px}button,summary{cursor:pointer}button{font-weight:700;font-size:15px}button[aria-pressed=true]{background:#19191c;color:white;border-color:#19191c}input{width:100%;margin:14px 0 0;background:#f7f7f8;font-size:16px}#series,#models{display:grid;gap:8px;grid-template-columns:repeat(4,1fr)}#series button{padding:4px}#models{grid-template-columns:1fr 1fr}#models button{font-size:14px;padding:6px}#quotePanel,#results,#models{scroll-margin-top:12px}#results:empty,#models:empty,#series:empty,[hidden],.toast{display:none}#results{margin-top:18px}.plan{width:100%;margin:10px 0;text-align:left;padding:16px;flex-wrap:wrap}.plan[aria-pressed=true]{color:#171719;background:#fff8df;border:2px solid #efaf00;padding:15px}.plan b{font-size:23px}.plan strong{font-size:17px}small,s,.details-body,.store-info,.section-head p,.reason-copy,.mini-card span,details p{display:block;color:#626269;font-size:14px;margin-top:5px;font-weight:400}mark{display:inline-block;background:#ffce42;border-radius:7px;padding:3px 8px;margin-top:6px}.cta,.store-actions a{display:block;background:#ffc632;padding:13px 17px;border-radius:14px;text-align:center;white-space:nowrap}.store-actions a{flex:1;background:#eeeef1}footer{position:fixed;bottom:0;left:0;right:0;background:#fffffff5;border-top:1px solid #ddd;padding:12px 0 calc(12px + env(safe-area-inset-bottom));z-index:5}main{padding-bottom:calc(125px + env(safe-area-inset-bottom))}footer small{font-size:12px;margin:0}details,.store-card,.mini-card{padding:14px 0;border-top:1px solid #eee;margin-top:10px}summary{font-weight:700}.store-badge{font-size:13px;color:#785300}.store-actions{margin-top:14px}#status{font-size:14px;margin-top:10px}#status a{text-decoration:underline}
+*{box-sizing:border-box}body{margin:0;background:#f5f5f7;color:#19191c;font:16px/1.5 "TASA Explorer","PingFang TC","Microsoft JhengHei",sans-serif}main,header,footer>div{max-width:560px;margin:auto;padding:0 16px}header,footer>div,.row,.plan,.store-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}header{height:62px;font-weight:850}header img{max-height:34px;max-width:165px}a{color:inherit;text-decoration:none;font-weight:700}header a:last-child,summary{font-size:14px}section,.store-section{margin:14px 0;background:white;padding:20px;border-radius:24px}h1,h2,h3,p{margin:0}h1{font-size:clamp(19px,5vw,25px)}h2{font-size:21px}h3{font-size:17px;margin:14px 0 8px}button,input{font:inherit;color:inherit;border:1px solid #dedee3;border-radius:13px;background:white;padding:10px;min-height:46px}button,summary{cursor:pointer}button{font-weight:700;font-size:15px}button[aria-pressed=true]{background:#19191c;color:white;border-color:#19191c}input{width:100%;margin:14px 0 0;background:#f7f7f8;font-size:16px}#series,#models{display:grid;gap:8px;grid-template-columns:repeat(4,1fr)}#series button{padding:4px}#models{grid-template-columns:1fr 1fr}#models button{font-size:14px;padding:6px}#quotePanel,#results,#models{scroll-margin-top:12px}#results:empty,#models:empty,#series:empty,[hidden],.toast{display:none}#results{margin-top:18px}
+#results .plan{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;margin:10px 0 0;padding:15px 17px;text-align:left;background:#fff;border:1px solid #dedede;border-radius:13px;color:#1d1d1f;box-shadow:none;min-height:76px}
+#results .plan[aria-pressed=true]{background:#fff8df;border-color:#edb000;box-shadow:inset 0 0 0 .6px #edb000}
+#results .plan strong{font-size:16px;font-weight:700;line-height:1.45}
+#results .plan>span{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+#results .plan .amount{align-items:flex-end;gap:3px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#results .plan s{margin:0;color:#707074;font-weight:400;font-size:13px;line-height:1.4}
+#results .plan b{font-size:25px;letter-spacing:-.025em;line-height:1.2;font-weight:700}
+#results .plan mark{margin:0;padding:3px 8px;border-radius:7px;background:#ffcf45;color:#241c04;font-size:13px;line-height:1.4;font-weight:700}
+@media(max-width:360px){#results .plan{padding:14px 10px;gap:4px}#results .plan strong{font-size:14px}#results .plan b{font-size:21px}#results .plan mark{padding:3px 5px;font-size:13px}}
+small,s,.details-body,.store-info,.section-head p,.reason-copy,.mini-card span,details p{display:block;color:#626269;font-size:14px;margin-top:5px;font-weight:400}mark{display:inline-block;background:#ffce42;border-radius:7px;padding:3px 8px;margin-top:6px}.cta,.store-actions a{display:block;background:#ffc632;padding:13px 17px;border-radius:14px;text-align:center;white-space:nowrap}.store-actions a{flex:1;background:#eeeef1}footer{position:fixed;bottom:0;left:0;right:0;background:#fffffff5;border-top:1px solid #ddd;padding:12px 0 calc(12px + env(safe-area-inset-bottom));z-index:5}main{padding-bottom:calc(125px + env(safe-area-inset-bottom))}footer small{font-size:12px;margin:0}details,.store-card,.mini-card{padding:14px 0;border-top:1px solid #eee;margin-top:10px}summary{font-weight:700}.store-badge{font-size:13px;color:#785300}.store-actions{margin-top:14px}#status{font-size:14px;margin-top:10px}#status a{text-decoration:underline}
 @media(max-width:440px){section{padding:16px}.cta{padding:12px}footer{font-size:14px}}
     
 
@@ -94,7 +104,6 @@ body{background:linear-gradient(115deg,#f2e9d3,#e6e6df 53%,#dfe4e8 90%) top cent
 @supports ((background-clip:text) or (-webkit-background-clip:text)){
 #hero strong{background-image:linear-gradient(110deg,transparent 42%,#fff6c6b0 50%,transparent 58%),linear-gradient(#ffce25,#f09b00);background-size:250% 100%,100% 100%;background-position:100% 0,center;-webkit-background-clip:text;background-clip:text;color:transparent;animation:promoIn .68s cubic-bezier(.2,.8,.25,1) .23s both,goldSweep 4.8s ease-in-out 1s infinite}}
 #hero p{margin-top:clamp(16px,4vw,23px);font-size:clamp(14px,3.8vw,19px);color:#69696a;animation:floatIn .6s ease .4s both}
-#offer{font-size:14px;color:#926000;font-weight:800;margin-bottom:8px;animation:floatIn .5s ease both}
 @keyframes promoIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes goldSweep{0%{background-position:100% 0,center}36%,100%{background-position:0 0,center}}
 
@@ -118,6 +127,13 @@ header .store-pill{position:relative;display:inline-flex;align-items:center;just
 #go::before{z-index:-1}
 @media(hover:hover){#go:hover{background-color:#ffc632}}
 #go:active{scale:.96;background-color:#ffbc24}
+#sourceNote:empty{display:none}
+
+#book[hidden]{display:none}
+#book:not([hidden]){margin:24px 0 12px}
+@media(prefers-reduced-motion:no-preference){
+  #results .plan[data-animate]:not(.is-visible){transform:translateY(6px) scale(.98)}
+}
 </style></head><body>
 <header><a href="./"><img src="site%20logo.png" alt="黑盒子專業維修" onerror="this.replaceWith('黑盒子維修中心')"></a><a class="store-pill" href="#stores"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5.2-8 12-8 12S4 15.2 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>門市資訊</a></header>
 <main><section id="hero">
@@ -125,10 +141,8 @@ header .store-pill{position:relative;display:inline-flex;align-items:center;just
   <h1><span>iPhone 電池</span><strong>限時優惠</strong></h1>
   <p>電池優惠專案價，現場維修不用等。</p>
 </section>
-<section id="quotePanel"><div id="offer" hidden></div><h2>你的 iPhone 是哪一款？</h2>
-<details><summary>不知道型號？</summary><p>打開「設定」→「一般」→「關於本機」，查看「機型名稱」。</p></details>
-<input type="search" id="search" aria-label="搜尋機型" placeholder="搜尋機型，例如 14 Pro Max">
-<div id="status" role="status">正在載入機型…</div>
+<section id="quotePanel"><h2>您的 iPhone 是哪一款？</h2>
+<small id="sourceNote" role="status"></small><div id="status" role="status">正在載入機型…</div>
 <div id="series"></div><h3 id="heading"></h3><div id="models"></div>
 <div id="results" aria-live="polite"></div>
 <a class="cta" id="book" hidden></a>
@@ -224,7 +238,7 @@ const SUPABASE_URL = "https://hkygeqtxtvnslyrmfiux.supabase.co";
 const valid=n=>Number.isFinite(+n)&&+n>0
 const saving=m=>valid(m.original_battery)&&valid(m.original_price_ini)?Math.max(0,m.original_price_ini-m.original_battery):0
 const clean=t=>t.toLowerCase().replace(/iphone|[\s-]/g,'')
-const group=m=>clean(m.model_name).match(/^([0-9]+|se|x|air)/)?.[0].toUpperCase()||'其他'
+const group=m=>clean(m.model_name).match(/^([0-9]+|se|xr|xs|x|air)/)?.[0].toUpperCase()||'其他'
 let rows=[],series='',selected=null
 function button(parent,text,action,active){
  const b=document.createElement('button')
@@ -236,13 +250,19 @@ function reset(){
  $('titleText').textContent='查詢電池優惠';$('sub').textContent='勤美公益店・沙鹿站前店'
  $('go').href='#quotePanel';$('go').textContent='選擇機型'
 }
+function directSeries(g){return rows.filter(m=>group(m)===g).length===1}
 function draw(){
- const q=clean($('search').value)
  $('series').replaceChildren();$('models').replaceChildren()
- $('status').textContent=q?'':'選擇系列'
- if(!q)for(const g of new Set(rows.map(group)))button('series',g,()=>{series=g;reset();draw()},series===g)
- const list=rows.filter(m=>q?clean(m.model_name).includes(q):group(m)===series)
- $('heading').textContent=q?(list.length?'搜尋結果':'找不到機型，請試試系列數字'):(series?'選擇完整型號':'')
+ $('status').textContent='選擇系列'
+ for(const g of new Set(rows.map(group)))button('series',g,()=>{series=g;reset()
+ if(directSeries(g)){
+   selected=rows.find(m=>group(m)===g)
+   draw();plans(selected)
+   $('results').scrollIntoView({block:'nearest',behavior:'smooth'})
+ }else draw()},series===g)
+ if(directSeries(series)&&selected){$('heading').textContent='';return}
+ const list=rows.filter(m=>group(m)===series)
+ $('heading').textContent=(series?'選擇完整型號':'')
  for(const m of list)button('models',m.model_name,()=>{
  selected=m;draw();plans(m);$('results').scrollIntoView({block:'start',behavior:'smooth'})
  },selected===m)
@@ -253,7 +273,7 @@ function plans(m){
  const choices=[['蘋果原廠電池',m.original_battery,saving(m)],['BSMI 認證電池',m.third_party_battery,0]].filter(a=>valid(a[1]))
  function choose(i){
  const [label,price,save]=choices[i]
- box.querySelectorAll('button').forEach((b,j)=>{b.setAttribute('aria-pressed',j===i);b.querySelector('small').textContent=j===i?'✓ 已選擇':'點選此方案'})
+ box.querySelectorAll('button').forEach((b,j)=>{b.setAttribute('aria-pressed',j===i)})
  const url=new URL(BOOKING_URL);url.searchParams.set('model',m.model_name);url.searchParams.set('service',label)
  $('book').href=$('go').href=url.href;$('book').hidden=false
  $('book').textContent='預約更換'+label+' →';$('go').textContent='立即預約'
@@ -261,25 +281,41 @@ function plans(m){
  }
  choices.forEach(([label,price,save],i)=>{
  const b=button('results','',()=>choose(i),false);b.className='plan'
- b.innerHTML='<div><strong>'+label+'</strong><small></small></div><div>'+(save?'<s>原價 '+money(m.original_price_ini)+'</s>':'')+'<b>'+money(price)+'</b>'+(save?'<br><mark>現省 '+money(save)+'</mark>':'')+'</div>'
+ b.innerHTML='<span><strong>'+label+'</strong>'+(save?'<mark>現省 '+money(save)+'</mark>':'')+'</span><span class="amount">'+(save?'<s>原價 '+money(m.original_price_ini)+'</s>':'')+'<b>'+money(price)+'</b></span>'
  })
  prepareRevealWithin(box);if(choices.length)choose(0)
  else{box.insertAdjacentHTML('beforeend','暫無報價，請聯絡門市確認。');$('go').href='#stores';$('go').textContent='聯絡門市';$('titleText').textContent=m.model_name}
 }
-async function init(){
- $('search').disabled=true
- try{
- const r=await fetch(SUPABASE_URL+'/rest/v1/iphone_prices?select=model_name,original_battery,original_price_ini,third_party_battery',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY},signal:AbortSignal.timeout(10000)})
- if(!r.ok)throw Error()
- rows=(await r.json()).filter(m=>m.model_name).sort((a,b)=>(parseInt(group(b))||0)-(parseInt(group(a))||0)||a.model_name.localeCompare(b.model_name))
- if(!rows.length)throw Error()
- const max=Math.max(...rows.map(saving))
- if(max){$('offer').textContent='原廠電池最高現省 '+money(max)+'（依機型而異）';$('offer').hidden=false}
- $('search').disabled=false;$('search').oninput=()=>{reset();draw()};draw()
- }catch{
- $('status').innerHTML='目前無法載入報價。<a href="">重新整理</a> 或 <a href="#stores">聯絡門市</a>'
- $('go').href=BOOKING_URL;$('go').textContent='線上預約';$('titleText').textContent='預約電池更換'
+const snapshot=[{"model_name": "iPhone 8/8Plus", "original_battery": 1800, "original_price_ini": 2290, "third_party_battery": 800}, {"model_name": "iPhone 15\u7cfb\u5217", "original_battery": 2800, "original_price_ini": 3350, "third_party_battery": 1700}, {"model_name": "iPhone 14\u7cfb\u5217", "original_battery": 2800, "original_price_ini": 3350, "third_party_battery": 1500}, {"model_name": "iPhone 13\u7cfb\u5217", "original_battery": 2500, "original_price_ini": 2990, "third_party_battery": 1400}, {"model_name": "iPhone 12\u7cfb\u5217", "original_battery": 2400, "original_price_ini": 2990, "third_party_battery": 1200}, {"model_name": "iPhone 11\u7cfb\u5217", "original_battery": 2400, "original_price_ini": 2990, "third_party_battery": 1200}, {"model_name": "iPhone Xs\u7cfb\u5217", "original_battery": 2400, "original_price_ini": 2990, "third_party_battery": 1200}, {"model_name": "iPhone Xr", "original_battery": 2400, "original_price_ini": 2990, "third_party_battery": 1200}, {"model_name": "iPhone SE2/SE3", "original_battery": 1800, "original_price_ini": 2290, "third_party_battery": 800}, {"model_name": "iPhone X", "original_battery": 2500, "original_price_ini": 2990, "third_party_battery": 1200}, {"model_name": "iPhone 16 Pro/ProMax", "original_battery": 3550, "original_price_ini": 4150, "third_party_battery": 1800}, {"model_name": "iPhone 16/16+", "original_battery": 2800, "original_price_ini": 3350, "third_party_battery": 1800}, {"model_name": "iPhone 17", "original_battery": 2800, "original_price_ini": 3350, "third_party_battery": null}, {"model_name": "iPhone 17 Pro/ProMax", "original_battery": 3550, "original_price_ini": 4150, "third_party_battery": null}]
+function displayRows(data){
+ const next=data.filter(m=>m.model_name).sort((a,b)=>(parseInt(group(b))||0)-(parseInt(group(a))||0)||a.model_name.localeCompare(b.model_name))
+ if(!next.length)throw Error('無資料')
+ rows=next
+ const previous=selected
+ if(previous){
+   selected=rows.find(m=>m.model_name===previous.model_name)
+   if(!selected)reset()
+   else if(['original_battery','third_party_battery','original_price_ini'].some(k=>previous[k]!==selected[k])){
+     reset()
+     $('sourceNote').textContent='報價已更新，請重新選擇機型確認價格。'
+   }
  }
+ draw()
+}
+async function init(){
+ displayRows(snapshot)
+ let timer
+ try{
+ const controller=new AbortController()
+ timer=setTimeout(()=>controller.abort(),15000)
+ const r=await fetch(SUPABASE_URL+'/rest/v1/iphone_prices?select=model_name,original_battery,original_price_ini,third_party_battery',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY},signal:controller.signal,cache:'no-store'})
+ if(!r.ok)throw Error()
+ const data=await r.json()
+ $('sourceNote').textContent=''
+ displayRows(data)
+ }catch{
+   // Keep the loaded snapshot when offline.
+ }finally{clearTimeout(timer)}
 }
     let revealObserver;
 
