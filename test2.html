@@ -3503,16 +3503,13 @@ html[data-ui="master-trial"] .member-dashboard-view .dashboard-gauge-label {
 }
 
 
-/* V61 — free-scrolling landscape photograph between the certification title
-   and its original pinned graphic sequence. Only the title stays pinned. */
+/* V61 / V67 — free-scrolling landscape photograph between certification heading
+   and its own independent pinned graphic sequence. */
 .home-view .bb-certification-intro{
   margin-inline:calc(-1 * var(--gutter));
   padding-inline:var(--gutter);
 }
-.home-view .bb-certification[data-irp-ready="true"] > .bb-certification-intro{
-  position:sticky;top:0;z-index:6;
-  background:var(--bg);
-}
+/* Certification heading and image remain in normal document flow. */
 .home-view .bb-certification-visual{
   margin:0 calc(-1 * var(--gutter));
   padding:0;
@@ -3527,17 +3524,21 @@ html[data-ui="master-trial"] .member-dashboard-view .dashboard-gauge-label {
   display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;
   border:0;border-radius:0;box-shadow:none;
 }
-/* Start the chart pin at the actual bottom of the certification title. */
-.home-view .bb-certification[data-irp-ready="true"] #bb-irp-track{
-  --bb-auth-height:calc(100vh - var(--bb-irp-intro-height,150px));
+/* V67 — IRP diagrams now begin directly below the banner. The title and
+   image move together in normal flow; only the chart sequence is pinned. */
+.home-view #bb-irp-track[data-ready="true"] #bb-irp-pin{top:0}
+.home-view #bb-irp-track[data-ready="true"] .bb-auth-stage{
+  -webkit-mask-image:none;mask-image:none;
 }
-@supports(height:100dvh){
-  .home-view .bb-certification[data-irp-ready="true"] #bb-irp-track{
-    --bb-auth-height:calc(100dvh - var(--bb-irp-intro-height,150px));
-  }
+/* The previous flex centering placed the heading halfway down the stage.
+   Align chart content at the top instead, with one consistent short gap. */
+.home-view #bb-irp-track .bb-irp-scene{
+  align-items:flex-start;
+  padding-top:clamp(20px,5.6vw,28px);
 }
-.home-view .bb-certification[data-irp-ready="true"] #bb-irp-track[data-ready="true"] #bb-irp-pin{
-  top:var(--bb-irp-intro-height,150px);
+.home-view #bb-irp-track[data-ready="true"] .bb-irp-scene{
+  align-items:flex-start;
+  padding-top:clamp(20px,5.6vw,28px);
 }
 
 </style>
@@ -7115,14 +7116,13 @@ blackboxPricing.load();
 
 
 <script>
-/* V61 — independent repair and IRP timelines with a natural-flow landscape intro. */
+/* V67 — independent scroll timelines, unpinned certification heading and banner. */
 (()=>{
   'use strict';
   const home=document.getElementById('home');
   const workTrack=document.getElementById('bb-auth-track'),workPin=document.getElementById('bb-auth-pin');
-  const irpTrack=document.getElementById('bb-irp-track'),irpPin=document.getElementById('bb-irp-pin'),
-    cert=document.getElementById('apple-certification'),certIntro=document.getElementById('bb-irp-intro');
-  if(!workTrack||!workPin||!irpTrack||!irpPin||!cert||!certIntro)return;
+  const irpTrack=document.getElementById('bb-irp-track'),irpPin=document.getElementById('bb-irp-pin');
+  if(!workTrack||!workPin||!irpTrack||!irpPin)return;
   const work=Array.from(workTrack.querySelectorAll('.bb-work-scene'));
   const checks=Array.from(workTrack.querySelectorAll('.bb-work-check'));
   const irp=Array.from(irpTrack.querySelectorAll('.bb-irp-scene'));
@@ -7143,15 +7143,13 @@ blackboxPricing.load();
   }
   function reset(){
     resetTrack(workTrack,work);resetTrack(irpTrack,irp);
-    delete cert.dataset.irpReady;
-    cert.style.removeProperty('--bb-irp-intro-height');
     checks.forEach(check=>check.style.removeProperty('--bb-check'));
     irpSteps.flat().forEach(el=>{for(const key of ['--bb-irp-alpha','--bb-irp-y','--bb-irp-draw'])el.style.removeProperty(key);});
     irpLinks.forEach(el=>el.removeAttribute('tabindex'));
   }
-  function progress(track,pin,topOffset=0){
+  function progress(track,pin){
     const distance=Math.max(1,track.offsetHeight-pin.offsetHeight);
-    return clamp((topOffset-track.getBoundingClientRect().top)/distance);
+    return clamp(-track.getBoundingClientRect().top/distance);
   }
   function activate(scenes,active){
     scenes.forEach((scene,i)=>{
@@ -7210,15 +7208,11 @@ blackboxPricing.load();
     if(home?.hidden||!workTrack.getClientRects().length||!irpTrack.getClientRects().length)return;
     if(noMotion.matches||!CSS.supports('width','1cqw')){reset();return;}
     if(workTrack.dataset.ready!=='true')workTrack.dataset.ready='true';
-    // Measure the non-photo heading once per layout. The banner naturally
-    // scrolls away beneath it before the separate chart track starts pinning.
-    const introHeight=Math.max(1,certIntro.offsetHeight),heightValue=introHeight+'px';
-    if(cert.style.getPropertyValue('--bb-irp-intro-height')!==heightValue)
-      cert.style.setProperty('--bb-irp-intro-height',heightValue);
-    if(cert.dataset.irpReady!=='true')cert.dataset.irpReady='true';
+    // The chart begins pinning only after the ordinary-flow heading and
+    // picture have scrolled past; its progress starts at viewport top.
     if(irpTrack.dataset.ready!=='true')irpTrack.dataset.ready='true';
     paintWork(progress(workTrack,workPin));
-    paintIrp(progress(irpTrack,irpPin,introHeight));
+    paintIrp(progress(irpTrack,irpPin));
   }
   function schedule(){if(!raf)raf=requestAnimationFrame(paint);}
   window.addEventListener('scroll',schedule,{passive:true});
@@ -7227,7 +7221,7 @@ blackboxPricing.load();
   window.addEventListener('pageshow',schedule);
   if(noMotion.addEventListener)noMotion.addEventListener('change',schedule);else if(noMotion.addListener)noMotion.addListener(schedule);
   if('MutationObserver'in window&&home)new MutationObserver(schedule).observe(home,{attributes:true,attributeFilter:['hidden']});
-  if('ResizeObserver'in window){const observer=new ResizeObserver(schedule);observer.observe(workPin);observer.observe(irpPin);observer.observe(certIntro);}
+  if('ResizeObserver'in window){const observer=new ResizeObserver(schedule);observer.observe(workPin);observer.observe(irpPin);}
   paint();
 })();
 </script>
