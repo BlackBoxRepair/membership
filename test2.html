@@ -3541,6 +3541,30 @@ html[data-ui="master-trial"] .member-dashboard-view .dashboard-gauge-label {
   padding-top:clamp(20px,5.6vw,28px);
 }
 
+
+/* V68 — only the pin's own heading becomes visible when the chart reaches
+   the top. It never overlays the separate, normal-flow banner. */
+.home-view #bb-irp-track .bb-irp-pin-heading{display:none}
+.home-view #bb-irp-track[data-ready="true"] #bb-irp-pin{
+  --bb-irp-pin-heading-height:clamp(52px,14vw,64px);
+}
+.home-view #bb-irp-track[data-ready="true"] .bb-irp-pin-heading{
+  display:block;
+  flex:0 0 calc(var(--bb-irp-pin-heading-height) * var(--bb-irp-head-reveal,0));
+  min-height:0;
+  min-width:0;
+  overflow:hidden;
+  opacity:var(--bb-irp-head-reveal,0);
+  color:var(--ink);background:var(--bg);
+  z-index:3;
+}
+.home-view #bb-irp-track .bb-irp-pin-heading-text{
+  display:flex;align-items:center;justify-content:center;
+  height:var(--bb-irp-pin-heading-height,56px);
+  width:100%;margin:0;
+  text-align:center;
+}
+
 </style>
 </head>
 <body>
@@ -3660,6 +3684,9 @@ html[data-ui="master-trial"] .member-dashboard-view .dashboard-gauge-label {
         </figure>
         <div class="bb-auth-track" id="bb-irp-track">
           <div class="bb-auth-pin" id="bb-irp-pin">
+            <div class="bb-irp-pin-heading" aria-hidden="true">
+              <div class="bb-irp-pin-heading-text section-heading">Apple 原廠認證</div>
+            </div>
             <div class="bb-auth-stage" aria-label="Apple IRP 方案介紹">
               <div class="bb-auth-scene bb-irp-scene is-active" data-irp="scope">
                 <div class="bb-irp-panel bb-irp-scope">
@@ -7116,7 +7143,7 @@ blackboxPricing.load();
 
 
 <script>
-/* V67 — independent scroll timelines, unpinned certification heading and banner. */
+/* V68 — independent scroll timelines, normal-flow banner and a chart-only pinned title. */
 (()=>{
   'use strict';
   const home=document.getElementById('home');
@@ -7143,6 +7170,7 @@ blackboxPricing.load();
   }
   function reset(){
     resetTrack(workTrack,work);resetTrack(irpTrack,irp);
+    irpTrack.style.removeProperty('--bb-irp-head-reveal');
     checks.forEach(check=>check.style.removeProperty('--bb-check'));
     irpSteps.flat().forEach(el=>{for(const key of ['--bb-irp-alpha','--bb-irp-y','--bb-irp-draw'])el.style.removeProperty(key);});
     irpLinks.forEach(el=>el.removeAttribute('tabindex'));
@@ -7211,6 +7239,11 @@ blackboxPricing.load();
     // The chart begins pinning only after the ordinary-flow heading and
     // picture have scrolled past; its progress starts at viewport top.
     if(irpTrack.dataset.ready!=='true')irpTrack.dataset.ready='true';
+    // The copy inside the chart pin grows from zero height only in the
+    // final 44px of approach. By pin start it is fully visible; because it
+    // is a flex child, it never covers the photo or the diagram contents.
+    const irpTop=irpTrack.getBoundingClientRect().top;
+    irpTrack.style.setProperty('--bb-irp-head-reveal',ease((44-irpTop)/44).toFixed(4));
     paintWork(progress(workTrack,workPin));
     paintIrp(progress(irpTrack,irpPin));
   }
