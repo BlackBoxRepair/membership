@@ -3609,6 +3609,71 @@ html[data-ui="master-trial"] .member-dashboard-view .dashboard-gauge-label {
   }
 }
 
+
+/* V75 — the knowledge heading appears on approach, fixes just below the
+   viewport top while its four original cards enter, then releases as a unit. */
+.home-view #home-knowledge{
+  --bb-knowledge-height:100vh;
+  --bb-knowledge-distance:clamp(350px,68vh,560px);
+  --bb-knowledge-inset:clamp(24px,7.2vw,34px);
+  position:relative;
+}
+@supports(height:100svh){
+  .home-view #home-knowledge{--bb-knowledge-distance:clamp(350px,68svh,560px)}
+}
+@supports(height:100dvh){
+  .home-view #home-knowledge{--bb-knowledge-height:100dvh}
+}
+.home-view #home-knowledge .bb-knowledge-pin{position:relative;min-width:0}
+.home-view #home-knowledge .knowledge-cards{position:relative}
+.home-view #home-knowledge[data-knowledge-mode="pin"]{
+  min-height:calc(var(--bb-knowledge-height) + var(--bb-knowledge-distance));
+}
+.home-view #home-knowledge[data-knowledge-mode="pin"] .bb-knowledge-pin{
+  position:sticky;top:0;z-index:2;isolation:isolate;
+  height:var(--bb-knowledge-height);
+  padding-top:var(--bb-knowledge-inset);padding-bottom:16px;
+  min-height:0;min-width:0;
+}
+.home-view #home-knowledge[data-knowledge-mode="pin"][data-knowledge-compact="true"] .knowledge-cards{
+  gap:12px;margin-top:20px;
+}
+.home-view #home-knowledge[data-knowledge-mode="pin"][data-knowledge-compact="true"] .info-card{
+  min-height:0;padding:14px 18px;border-radius:24px;
+}
+.home-view #home-knowledge[data-knowledge-mode="pin"][data-knowledge-compact="true"] .card-label{
+  height:24px;padding-inline:15px;
+}
+.home-view #home-knowledge[data-knowledge-mode="pin"][data-knowledge-compact="true"] .info-card h3{margin-top:8px}
+.home-view #home-knowledge[data-knowledge-mode="pin"][data-knowledge-compact="true"] .info-card p{margin-top:6px}
+/* If even the compact cards cannot all remain legible in a short viewport,
+   keep the title sticky while the full-size cards scroll normally. */
+.home-view #home-knowledge[data-knowledge-mode="flow"] #knowledge-title{
+  position:sticky;top:0;z-index:3;
+  padding-block:var(--bb-knowledge-inset) 12px;background:var(--bg);
+}
+.home-view #home-knowledge:is([data-knowledge-mode="pin"],[data-knowledge-mode="flow"]) #knowledge-title{
+  opacity:var(--bb-knowledge-heading-alpha,1);
+  transform:translate3d(0,var(--bb-knowledge-heading-y,0px),0);
+  will-change:opacity,transform;
+}
+.home-view #home-knowledge:is([data-knowledge-mode="pin"],[data-knowledge-mode="flow"]) .info-card{
+  opacity:var(--bb-knowledge-alpha,1);
+  transform:translate3d(0,var(--bb-knowledge-y,0px),0);
+  will-change:opacity,transform;
+}
+@media(prefers-reduced-motion:reduce){
+  .home-view #home-knowledge:is([data-knowledge-mode="pin"],[data-knowledge-mode="flow"]){
+    min-height:0;
+  }
+  .home-view #home-knowledge:is([data-knowledge-mode="pin"],[data-knowledge-mode="flow"]) .bb-knowledge-pin{
+    position:relative;top:auto;height:auto;padding:0;
+  }
+  .home-view #home-knowledge:is([data-knowledge-mode="pin"],[data-knowledge-mode="flow"]) :is(#knowledge-title,.info-card){
+    position:static;opacity:1;transform:none;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -3804,28 +3869,30 @@ html[data-ui="master-trial"] .member-dashboard-view .dashboard-gauge-label {
       </section>
 
       <section class="knowledge" id="home-knowledge" aria-labelledby="knowledge-title">
-        <h2 class="section-heading" id="knowledge-title">你想知道的維修問題，<br>都在這裡。</h2>
-        <div class="knowledge-cards">
-          <article class="info-card">
-            <span class="card-label">維修提醒</span>
-            <h3>送修須知</h3>
-            <p>手機送修前請先看我們的注意事項。</p>
-          </article>
-          <article class="info-card">
-            <span class="card-label">維修提醒</span>
-            <h3>Apple原廠零件更換須知</h3>
-            <p>更換蘋果原廠零件特別注意事項。</p>
-          </article>
-          <article class="info-card">
-            <span class="card-label">客戶權益</span>
-            <h3>保固服務</h3>
-            <p>針對更換零件及維修項目的保固資訊。</p>
-          </article>
-          <article class="info-card">
-            <span class="card-label">客戶權益</span>
-            <h3>會員終身保固</h3>
-            <p>提供給特別需求客戶的方案。</p>
-          </article>
+        <div class="bb-knowledge-pin" id="bb-knowledge-pin">
+          <h2 class="section-heading" id="knowledge-title">你想知道的維修問題，<br>都在這裡。</h2>
+          <div class="knowledge-cards">
+            <article class="info-card">
+              <span class="card-label">維修提醒</span>
+              <h3>送修須知</h3>
+              <p>手機送修前請先看我們的注意事項。</p>
+            </article>
+            <article class="info-card">
+              <span class="card-label">維修提醒</span>
+              <h3>Apple原廠零件更換須知</h3>
+              <p>更換蘋果原廠零件特別注意事項。</p>
+            </article>
+            <article class="info-card">
+              <span class="card-label">客戶權益</span>
+              <h3>保固服務</h3>
+              <p>針對更換零件及維修項目的保固資訊。</p>
+            </article>
+            <article class="info-card">
+              <span class="card-label">客戶權益</span>
+              <h3>會員終身保固</h3>
+              <p>提供給特別需求客戶的方案。</p>
+            </article>
+          </div>
         </div>
       </section>
 
@@ -7387,6 +7454,85 @@ blackboxPricing.load();
     observer.observe(workPin);observer.observe(irpPin);
     for(const panel of irpPanels)observer.observe(panel);
   }
+  paint();
+})();
+</script>
+
+
+<script>
+/* V75 — pinned knowledge title and four ordered, reversible scroll reveals. */
+(()=>{
+  'use strict';
+  const home=document.getElementById('home'),track=document.getElementById('home-knowledge'),
+        pin=document.getElementById('bb-knowledge-pin'),title=document.getElementById('knowledge-title');
+  if(!home||!track||!pin||!title)return;
+  const cards=track.querySelector('.knowledge-cards');
+  if(!cards)return;
+  const items=Array.from(cards.querySelectorAll('.info-card'));
+  if(items.length!==4)return;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const clamp=x=>Math.max(0,Math.min(1,x));
+  const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
+  let raf=0,measurePending=true;
+  function reset(){
+    delete track.dataset.knowledgeMode;
+    delete track.dataset.knowledgeCompact;
+    for(const key of ['--bb-knowledge-heading-alpha','--bb-knowledge-heading-y'])title.style.removeProperty(key);
+    items.forEach(el=>{el.style.removeProperty('--bb-knowledge-alpha');el.style.removeProperty('--bb-knowledge-y')});
+    measurePending=true;
+  }
+  function fits(){
+    const pad=parseFloat(getComputedStyle(pin).paddingBottom)||0;
+    // offset dimensions ignore scroll-reveal transforms.
+    return cards.offsetTop+cards.offsetHeight+pad<=pin.clientHeight+1;
+  }
+  function measure(){
+    measurePending=false;
+    track.dataset.knowledgeMode='pin';
+    delete track.dataset.knowledgeCompact;
+    if(!fits()){
+      track.dataset.knowledgeCompact='true';
+      if(!fits()){
+        delete track.dataset.knowledgeCompact;
+        track.dataset.knowledgeMode='flow';
+      }
+    }
+  }
+  function paintCard(el,p){
+    const alpha=ease(p);
+    el.style.setProperty('--bb-knowledge-alpha',alpha.toFixed(4));
+    el.style.setProperty('--bb-knowledge-y',(28*(1-alpha)).toFixed(2)+'px');
+  }
+  function paint(){
+    raf=0;
+    if(home.hidden||!track.getClientRects().length)return;
+    if(reduced.matches){reset();return}
+    if(measurePending)measure();
+    const rect=track.getBoundingClientRect(),h=Math.max(1,window.innerHeight);
+    const topPad=track.dataset.knowledgeMode==='pin'?(parseFloat(getComputedStyle(pin).paddingTop)||0):(parseFloat(getComputedStyle(title).paddingTop)||0);
+    const hp=ease((h*.98-(rect.top+topPad))/(h*.39));
+    title.style.setProperty('--bb-knowledge-heading-alpha',hp.toFixed(4));
+    title.style.setProperty('--bb-knowledge-heading-y',(40*(1-hp)).toFixed(2)+'px');
+    if(track.dataset.knowledgeMode==='pin'){
+      const distance=Math.max(1,track.offsetHeight-pin.offsetHeight);
+      const p=clamp(-rect.top/distance);
+      const starts=[.015,.23,.445,.66],span=.18;
+      items.forEach((el,i)=>paintCard(el,(p-starts[i])/span));
+    }else{
+      const cardsTop=cards.getBoundingClientRect().top;
+      items.forEach(el=>paintCard(el,(h*.96-(cardsTop+el.offsetTop))/(h*.29)));
+    }
+  }
+  function schedule(){if(!raf)raf=requestAnimationFrame(paint)}
+  function resized(){measurePending=true;schedule()}
+  window.addEventListener('scroll',schedule,{passive:true});
+  window.addEventListener('resize',resized,{passive:true});
+  window.addEventListener('hashchange',resized);
+  window.addEventListener('pageshow',resized);
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',resized,{passive:true});
+  if(document.fonts?.ready)document.fonts.ready.then(resized);
+  if(reduced.addEventListener)reduced.addEventListener('change',resized);else if(reduced.addListener)reduced.addListener(resized);
+  if('MutationObserver' in window)new MutationObserver(resized).observe(home,{attributes:true,attributeFilter:['hidden']});
   paint();
 })();
 </script>
