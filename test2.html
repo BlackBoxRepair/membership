@@ -3357,13 +3357,6 @@ html[data-ui="master-trial"] .member-dashboard-view .dashboard-gauge-label {
 .home-view .bb-irp-note{
   color:var(--muted);font-size:11.5px;line-height:1.5;text-align:left;text-wrap:pretty;
 }
-.home-view .bb-irp-verify{
-  display:inline-flex;align-items:center;justify-content:center;gap:7px;
-  min-height:42px;padding:9px 17px;border-radius:999px;
-  background:#1c1c1f;color:#fff;
-  font-size:13.5px;font-weight:650;line-height:1.2;
-}
-.home-view .bb-irp-verify:focus-visible{outline:2px solid #d19900;outline-offset:3px}
 .home-view .bb-irp-visually-hidden{
   position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
   clip-path:inset(50%);white-space:nowrap;border:0;
@@ -3385,7 +3378,6 @@ html[data-ui="master-trial"] .member-dashboard-view .dashboard-gauge-label {
   .home-view .bb-auth-track[data-ready="true"] .bb-irp-pillar-list{gap:8px}
   .home-view .bb-auth-track[data-ready="true"] .bb-irp-pillar{padding:11px 10px}
   .home-view .bb-auth-track[data-ready="true"] .bb-irp-table :is(th,td){padding:8px 5px}
-  .home-view .bb-auth-track[data-ready="true"] .bb-irp-verify{min-height:38px}
   .home-view .bb-auth-track[data-ready="true"] .bb-irp-scene{padding-top:12px;padding-bottom:14px}
 }
 @media(max-width:345px){
@@ -3426,11 +3418,11 @@ html[data-ui="master-trial"] .member-dashboard-view .dashboard-gauge-label {
   margin:0 calc(-1 * var(--gutter));
   padding:0;
   display:block;
-  aspect-ratio:16 / 9;
+  aspect-ratio:8 / 5;
   width:auto;overflow:hidden;
   /* Blend only the upper edge, leaving the photo unframed. */
-  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 100%);
-  mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 100%);
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 4%,#000 100%);
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 4%,#000 100%);
 }
 .home-view .bb-certification-visual img{
   display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;
@@ -3736,7 +3728,6 @@ html[data-ui="master-trial"] .member-dashboard-view .dashboard-gauge-label {
                     </tbody>
                   </table>
                   <p class="bb-irp-note">IRP 不等於 Apple 授權維修中心（AASP）。IRP 維修不適用 Apple 或 AppleCare 保固，保固依門市約定。零件以當次維修方案為準。</p>
-                  <a class="bb-irp-verify" href="https://support.apple.com/zh-tw/repair/verify-repair-provider" target="_blank" rel="noopener noreferrer">Apple 官方資格查詢 <span aria-hidden="true">↗</span></a>
                 </div>
               </div>
             </div>
@@ -7149,7 +7140,6 @@ blackboxPricing.load();
   const work=Array.from(workTrack.querySelectorAll('.bb-quality-step'));
   const irp=Array.from(irpTrack.querySelectorAll('.bb-irp-scene'));
   const irpSteps=irp.map(el=>Array.from(el.querySelectorAll('[data-irp-step]')));
-  const irpLinks=Array.from(irpTrack.querySelectorAll('.bb-irp-verify'));
   const irpPanels=irp.map(el=>el.querySelector('.bb-irp-panel'));
   if(work.length!==4||irp.length!==3||irpPanels.some(el=>!el))return;
   const noMotion=matchMedia('(prefers-reduced-motion: reduce), (max-height: 580px)');
@@ -7168,7 +7158,6 @@ blackboxPricing.load();
     resetTrack(irpTrack,irp);
     irpPanels.forEach(el=>el.style.removeProperty('--bb-irp-panel-fit'));
     irpSteps.flat().forEach(el=>{for(const key of ['--bb-irp-alpha','--bb-irp-y','--bb-irp-draw'])el.style.removeProperty(key);});
-    irpLinks.forEach(el=>el.removeAttribute('tabindex'));
   }
   function reset(){
     delete workTrack.dataset.ready;resetIrp();
@@ -7230,7 +7219,6 @@ blackboxPricing.load();
       });
     });
     activate(irp,active);
-    irpLinks.forEach(el=>el.tabIndex=active===2?0:-1);
   }
   function paint(){
     raf=0;
