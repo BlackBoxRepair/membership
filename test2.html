@@ -3075,7 +3075,7 @@ html[data-ui="master-trial"] .member-dashboard-view .dashboard-gauge-label {
   .home-view .bb-hero-track{--bb-pin-height:100dvh}
 }
 .home-view .bb-hero-track[data-ready="true"]{
-  min-height:calc(var(--bb-pin-height) + var(--bb-pin-distance));
+  min-height:calc(var(--bb-pin-height) + var(--bb-pin-distance) + var(--bb-hero-prelude-distance,170px));
 }
 .home-view .bb-hero-track[data-ready="true"] .bb-hero-pin{
   position:sticky;top:0;z-index:2;isolation:isolate;
@@ -3561,6 +3561,52 @@ html[data-ui="master-trial"] .member-dashboard-view .dashboard-gauge-label {
 .home-view #bb-auth-track[data-ready="true"] .bb-assembly-canvas{height:100%;width:100%}
 @media(prefers-reduced-motion:reduce){
   .home-view .bb-assembly-canvas{opacity:1}
+}
+
+
+/* V74 — hold the headline at the reference position, shrink the subtitle's
+   layout space as it floats out, and move the clickable CTA row into that
+   space. The photo stage grows with the released space; nothing overlaps. */
+.home-view .hero[data-hero-pin="true"]{padding-top:0}
+.home-view .bb-hero-track{
+  --bb-hero-prelude-distance:clamp(140px,20vh,205px);
+  --bb-hero-copy-gap:13px;
+  --bb-hero-action-gap:31px;
+}
+@supports(height:100svh){
+  .home-view .bb-hero-track{--bb-hero-prelude-distance:clamp(140px,20svh,205px)}
+}
+.home-view .bb-hero-track[data-ready="true"] .bb-hero-pin{
+  padding-top:clamp(32px,9.2vw,40px);
+}
+.home-view .bb-hero-track[data-ready="true"] .bb-hero-pin > h1{margin-top:0}
+.home-view .bb-hero-track[data-ready="true"] .bb-hero-pin > .hero-description{
+  min-height:0;
+  max-height:calc(var(--bb-hero-copy-height,100px) * (1 - var(--bb-hero-collapse,0)));
+  margin-top:calc(var(--bb-hero-copy-gap) * (1 - var(--bb-hero-collapse,0)));
+  opacity:var(--bb-hero-copy-alpha,1);
+  transform:translate3d(0,var(--bb-hero-copy-y,0px),0);
+  overflow:visible;
+  pointer-events:none;
+  will-change:opacity,transform;
+}
+.home-view .bb-hero-track[data-ready="true"] .bb-hero-pin > .hero-actions{
+  margin-top:calc(var(--bb-hero-action-gap) + (var(--bb-hero-copy-gap) - var(--bb-hero-action-gap)) * var(--bb-hero-collapse,0));
+  position:relative;z-index:3;
+}
+@media(max-height:560px){
+  .home-view .bb-hero-track{--bb-hero-copy-gap:7px;--bb-hero-action-gap:13px}
+  .home-view .bb-hero-track[data-ready="true"] .bb-hero-pin{padding-top:10px}
+}
+@media(max-height:380px){
+  .home-view .bb-hero-track{--bb-hero-copy-gap:5px;--bb-hero-action-gap:8px}
+  .home-view .bb-hero-track[data-ready="true"] .bb-hero-pin{padding-top:5px}
+}
+@media(prefers-reduced-motion:reduce){
+  .home-view .bb-hero-track[data-ready="true"] .bb-hero-pin{padding-top:0}
+  .home-view .bb-hero-track[data-ready="true"] .bb-hero-pin > .hero-description{
+    max-height:none;opacity:1;transform:none;pointer-events:auto;
+  }
 }
 
 </style>
@@ -6992,11 +7038,13 @@ blackboxPricing.load();
 /* End V32 sliding segmented controls. */
 </script>
 <script>
-/* V39 — scroll acts as the camera timeline, not a photo slider. No wheel/touch interception. */
+/* V74 — pin and compact the heading first, then advance the unchanged camera timeline. */
 (()=>{
  'use strict';
  const home=document.getElementById('home'),story=document.getElementById('bb-cine-story'),stage=document.getElementById('bb-cine-stage'),track=document.getElementById('bb-hero-track'),pin=document.getElementById('bb-hero-pin');
  if(!home||!story||!stage||!track||!pin)return;
+ const hero=track.closest('.hero'),description=pin.querySelector('.hero-description');
+ if(!hero||!description)return;
  const shots=[...story.querySelectorAll('.bb-cine-shot')],worlds=[...story.querySelectorAll('.bb-cine-world')];
  const doorSystem=story.querySelector('.bb-cine-door-system'),doorLeaves=[...story.querySelectorAll('.bb-cine-door-leaf')];
  const opening=story.querySelector('.bb-cine-opening'),ending=story.querySelector('.bb-cine-ending');
@@ -7008,7 +7056,27 @@ blackboxPricing.load();
  const fade=(p,a,b)=>1-e(p,a,b);
  const top=()=>parseFloat(getComputedStyle(pin).top)||0;
  const distance=()=>Math.max(1,track.offsetHeight-pin.offsetHeight);
- let raf=0,manual=0,lastP=0;
+ let raf=0,manual=0,lastP=0,copyPending=true;
+ function paintIntro(p){
+  const collapse=ease(p),alpha=1-e(p,0,.82),shift=-22*e(p,0,.85);
+  pin.style.setProperty('--bb-hero-collapse',collapse.toFixed(4));
+  pin.style.setProperty('--bb-hero-copy-alpha',alpha.toFixed(4));
+  pin.style.setProperty('--bb-hero-copy-y',shift.toFixed(2)+'px');
+  accessible(description,alpha>.01);
+ }
+ function resetIntro(){
+  for(const key of ['--bb-hero-collapse','--bb-hero-copy-alpha','--bb-hero-copy-y','--bb-hero-copy-height'])pin.style.removeProperty(key);
+  track.style.removeProperty('--bb-hero-prelude-distance');
+  description.removeAttribute('aria-hidden');
+ }
+ function measureIntro(){
+  copyPending=false;
+  // scrollHeight stays the natural text height even when its layout slot is collapsed.
+  pin.style.setProperty('--bb-hero-copy-height',Math.max(1,description.scrollHeight)+'px');
+  const lead=clamp(pin.offsetHeight*.20,140,205);
+  track.style.setProperty('--bb-hero-prelude-distance',lead.toFixed(2)+'px');
+ }
+ const prelude=()=>parseFloat(track.style.getPropertyValue('--bb-hero-prelude-distance'))||clamp(pin.offsetHeight*.20,140,205);
  function setAlpha(el,alpha){
   alpha=clamp(alpha);el.style.opacity=alpha.toFixed(4);
  }
@@ -7085,16 +7153,24 @@ blackboxPricing.load();
  function tick(){
   raf=0;if(home.hidden||!story.getClientRects().length)return;
   if(motion.matches){staticFrame(manual);return}
-  const r=track.getBoundingClientRect();paint((top()-r.top)/distance());
+  if(copyPending)measureIntro();
+  const r=track.getBoundingClientRect(),scrolled=top()-r.top,lead=prelude();
+  // No opening, zoom or caption exit until the subtitle and actions finish.
+  paintIntro(clamp(scrolled/lead));
+  paint((scrolled-lead)/Math.max(1,distance()-lead));
  }
  function schedule(){if(!raf)raf=requestAnimationFrame(tick)}
  function changed(){
   track.dataset.ready=motion.matches?'false':'true';
-  if(motion.matches){manual=lastP<.31?0:lastP<.515?1:lastP<.865?2:3;staticFrame(manual)}
+  hero.dataset.heroPin=motion.matches?'false':'true';
+  copyPending=true;
+  if(motion.matches){resetIntro();manual=lastP<.31?0:lastP<.515?1:lastP<.865?2:3;staticFrame(manual)}
   schedule();
  }
- window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule,{passive:true});
- window.addEventListener('hashchange',schedule);window.addEventListener('pageshow',schedule);
+ function resized(){copyPending=true;schedule()}
+ window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',resized,{passive:true});
+ window.addEventListener('hashchange',resized);window.addEventListener('pageshow',resized);
+ if(document.fonts?.ready)document.fonts.ready.then(resized);
  if(motion.addEventListener)motion.addEventListener('change',changed);else if(motion.addListener)motion.addListener(changed);
  if('ResizeObserver'in window)new ResizeObserver(schedule).observe(pin);
  if('MutationObserver'in window)new MutationObserver(schedule).observe(home,{attributes:true,attributeFilter:['hidden']});
