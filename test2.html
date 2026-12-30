@@ -3289,10 +3289,13 @@ html[data-ui="master-trial"] .member-dashboard-view .dashboard-gauge-label {
 /* V58 — certification copy after the completed repair-quality sequence. */
 .home-view .bb-certification{
   margin:0;
-  padding:clamp(52px,14vw,70px) 0 clamp(46px,12vw,60px);
   text-align:center;
 }
-.home-view .bb-certification p{
+.home-view .bb-certification-intro{
+  flex:0 0 auto;
+  padding:clamp(46px,12vw,60px) 0 20px;
+}
+.home-view .bb-certification-intro > p{
   margin:12px auto 0;
   max-width:100%;
   color:var(--muted);
@@ -3479,6 +3482,26 @@ html[data-ui="master-trial"] .member-dashboard-view .dashboard-gauge-label {
   .home-view .bb-irp-heading{font-size:20px}
 }
 
+
+/* V60 — separate pinned repair and IRP stories under their own headings. */
+.home-view #bb-auth-track{--bb-auth-distance:clamp(650px,93vh,930px)}
+.home-view #bb-irp-track{--bb-auth-distance:clamp(550px,81vh,810px)}
+@supports(height:100svh){
+  .home-view #bb-auth-track{--bb-auth-distance:clamp(650px,93svh,930px)}
+  .home-view #bb-irp-track{--bb-auth-distance:clamp(550px,81svh,810px)}
+}
+/* The diagram explicitly labels what the two branches mean. */
+.home-view .bb-irp-applies{
+  margin:-5px auto 0;
+  font-size:13px;line-height:1.35;font-weight:680;color:var(--muted);
+}
+.home-view .bb-auth-track[data-ready="true"] .bb-irp-scene .bb-irp-applies{
+  transform:translate3d(0,var(--bb-irp-y,0px),0);
+}
+@media(max-height:740px){
+  .home-view .bb-certification-intro{padding:34px 0 12px}
+}
+
 </style>
 </head>
 <body>
@@ -3558,7 +3581,44 @@ html[data-ui="master-trial"] .member-dashboard-view .dashboard-gauge-label {
               <h2 class="section-heading" id="quality-title">維修不是換了就好</h2>
               <p>主機板先測好，確認沒問題再換電池。<br>任何零件更換，修後檢測清楚再交機。</p>
             </div>
-            <div class="bb-auth-stage" aria-label="Apple IRP 方案與維修檢測流程">
+            <div class="bb-auth-stage" aria-label="維修品質流程">
+              <div class="bb-auth-scene bb-work-scene is-active" data-work="board">
+                <div class="bb-auth-photo" aria-hidden="true"><div class="bb-auth-world"></div></div>
+                <p class="bb-auth-caption"><span>主機板檢測</span></p>
+              </div>
+              <div class="bb-auth-scene bb-work-scene" data-work="parts">
+                <div class="bb-auth-photo" aria-hidden="true"><div class="bb-auth-world"></div></div>
+                <p class="bb-auth-caption"><span>零件更換</span></p>
+              </div>
+              <div class="bb-auth-scene bb-work-scene" data-work="system">
+                <div class="bb-auth-photo" aria-hidden="true">
+                  <div class="bb-auth-world">
+                    <div class="bb-work-checks" aria-hidden="true">
+                      <span class="bb-work-check"></span><span class="bb-work-check"></span><span class="bb-work-check"></span>
+                    </div>
+                  </div>
+                </div>
+                <p class="bb-auth-caption"><span>系統檢驗</span></p>
+              </div>
+              <div class="bb-auth-scene bb-work-scene" data-work="function">
+                <div class="bb-auth-photo" aria-hidden="true"><div class="bb-auth-world"></div></div>
+                <p class="bb-auth-caption"><span>全功能測試</span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+
+      <section class="bb-certification center" id="apple-certification" aria-labelledby="apple-certification-title">
+        <div class="bb-auth-track" id="bb-irp-track">
+          <div class="bb-auth-pin" id="bb-irp-pin">
+            <div class="bb-certification-intro">
+              <h2 class="section-heading" id="apple-certification-title">Apple 原廠認證</h2>
+              <p>從技術考核到維修檢驗，每一個環節都不馬虎。</p>
+            </div>
+            <div class="bb-auth-stage" aria-label="Apple IRP 方案介紹">
               <div class="bb-auth-scene bb-irp-scene is-active" data-irp="scope">
                 <div class="bb-irp-panel bb-irp-scope">
                   <h3 class="bb-irp-heading">什麼是 Apple IRP？</h3>
@@ -3567,6 +3627,7 @@ html[data-ui="master-trial"] .member-dashboard-view .dashboard-gauge-label {
                     <span>Apple 獨立維修中心方案</span>
                     <small>Independent Repair Provider</small>
                   </div>
+                  <p class="bb-irp-applies" data-irp-step="0">適用裝置（保固外維修）</p>
                   <div class="bb-irp-branch" data-irp-step="0" aria-hidden="true"></div>
                   <div class="bb-irp-devices" data-irp-step="1">
                     <div class="bb-irp-device">
@@ -3578,7 +3639,7 @@ html[data-ui="master-trial"] .member-dashboard-view .dashboard-gauge-label {
                       <strong>Mac</strong>
                     </div>
                   </div>
-                  <p class="bb-irp-scope-note" data-irp-step="2">適用於保固外維修，實際服務依機型與零件供應確認。</p>
+                  <p class="bb-irp-scope-note" data-irp-step="2">實際維修項目仍須依機型與零件供應確認。</p>
                 </div>
               </div>
               <div class="bb-auth-scene bb-irp-scene" data-irp="resources">
@@ -3617,38 +3678,9 @@ html[data-ui="master-trial"] .member-dashboard-view .dashboard-gauge-label {
                   <a class="bb-irp-verify" href="https://support.apple.com/zh-tw/repair/verify-repair-provider" target="_blank" rel="noopener noreferrer">Apple 官方資格查詢 <span aria-hidden="true">↗</span></a>
                 </div>
               </div>
-              <div class="bb-auth-scene bb-work-scene" data-work="board">
-                <div class="bb-auth-photo" aria-hidden="true"><div class="bb-auth-world"></div></div>
-                <p class="bb-auth-caption"><span>主機板檢測</span></p>
-              </div>
-              <div class="bb-auth-scene bb-work-scene" data-work="parts">
-                <div class="bb-auth-photo" aria-hidden="true"><div class="bb-auth-world"></div></div>
-                <p class="bb-auth-caption"><span>零件更換</span></p>
-              </div>
-              <div class="bb-auth-scene bb-work-scene" data-work="system">
-                <div class="bb-auth-photo" aria-hidden="true">
-                  <div class="bb-auth-world">
-                    <div class="bb-work-checks" aria-hidden="true">
-                      <span class="bb-work-check"></span><span class="bb-work-check"></span><span class="bb-work-check"></span>
-                    </div>
-                  </div>
-                </div>
-                <p class="bb-auth-caption"><span>系統檢驗</span></p>
-              </div>
-              <div class="bb-auth-scene bb-work-scene" data-work="function">
-                <div class="bb-auth-photo" aria-hidden="true"><div class="bb-auth-world"></div></div>
-                <p class="bb-auth-caption"><span>全功能測試</span></p>
-              </div>
             </div>
           </div>
         </div>
-      </section>
-
-
-
-      <section class="bb-certification center" id="apple-certification" aria-labelledby="apple-certification-title">
-        <h2 class="section-heading" id="apple-certification-title">Apple 原廠認證</h2>
-        <p>從技術考核到維修檢驗，每一個環節都不馬虎。</p>
       </section>
 
       <section class="knowledge" id="home-knowledge" aria-labelledby="knowledge-title">
@@ -7042,63 +7074,48 @@ blackboxPricing.load();
 
 
 <script>
-/* V59 — scroll-linked IRP diagrams followed by the four repair scenes; the outgoing repair task moves
-   diagonally forward over the next scene. Reverse scroll reverses everything. */
+/* V60 — two independent sections: repair quality before Apple IRP. */
 (()=>{
   'use strict';
-  const home=document.getElementById('home'),track=document.getElementById('bb-auth-track'),
-    pin=document.getElementById('bb-auth-pin');
-  if(!track||!pin)return;
-  const scenes=Array.from(track.querySelectorAll('.bb-auth-scene'));
-  const auth=scenes.filter(el=>el.classList.contains('bb-irp-scene'));
-  const irpSteps=auth.map(el=>Array.from(el.querySelectorAll('[data-irp-step]')));
-  const irpLinks=Array.from(track.querySelectorAll('.bb-irp-verify'));
-  const work=scenes.filter(el=>el.classList.contains('bb-work-scene'));
-  const checks=Array.from(track.querySelectorAll('.bb-work-check'));
-  if(auth.length!==3||work.length!==4||checks.length!==3)return;
+  const home=document.getElementById('home');
+  const workTrack=document.getElementById('bb-auth-track'),workPin=document.getElementById('bb-auth-pin');
+  const irpTrack=document.getElementById('bb-irp-track'),irpPin=document.getElementById('bb-irp-pin');
+  if(!workTrack||!workPin||!irpTrack||!irpPin)return;
+  const work=Array.from(workTrack.querySelectorAll('.bb-work-scene'));
+  const checks=Array.from(workTrack.querySelectorAll('.bb-work-check'));
+  const irp=Array.from(irpTrack.querySelectorAll('.bb-irp-scene'));
+  const irpSteps=irp.map(el=>Array.from(el.querySelectorAll('[data-irp-step]')));
+  const irpLinks=Array.from(irpTrack.querySelectorAll('.bb-irp-verify'));
+  if(work.length!==4||checks.length!==3||irp.length!==3)return;
   const noMotion=matchMedia('(prefers-reduced-motion: reduce), (max-height: 580px)');
   const clamp=x=>Math.min(1,Math.max(0,x));
   const ease=x=>{x=clamp(x);return x*x*(3-2*x);};
   let raf=0;
-  function reset(){
+  function resetTrack(track,scenes){
     delete track.dataset.ready;
     scenes.forEach((scene,i)=>{
       for(const key of ['opacity','z-index','--bb-auth-zoom','--bb-work-x','--bb-work-y','--bb-work-scale'])scene.style.removeProperty(key);
       scene.removeAttribute('aria-hidden');
       scene.classList.toggle('is-active',i===0);
     });
+  }
+  function reset(){
+    resetTrack(workTrack,work);resetTrack(irpTrack,irp);
     checks.forEach(check=>check.style.removeProperty('--bb-check'));
     irpSteps.flat().forEach(el=>{for(const key of ['--bb-irp-alpha','--bb-irp-y','--bb-irp-draw'])el.style.removeProperty(key);});
     irpLinks.forEach(el=>el.removeAttribute('tabindex'));
   }
-  function paint(){
-    raf=0;
-    if(home?.hidden||!track.getClientRects().length)return;
-    if(noMotion.matches||!CSS.supports('width','1cqw')){reset();return;}
-    if(track.dataset.ready!=='true')track.dataset.ready='true';
+  function progress(track,pin){
     const distance=Math.max(1,track.offsetHeight-pin.offsetHeight);
-    const p=clamp(-track.getBoundingClientRect().top/distance);
-    // 1) Three IRP information diagrams with sequential data reveals.
-    const q=clamp(p/.45),a=ease((q-.25)/.16),b=ease((q-.62)/.16);
-    const handoff=ease((p-.43)/.055);
-    let active=b>=.5?2:a>=.5?1:0;
-    const alpha=[1,a,b];
-    auth.forEach((scene,i)=>{
-      scene.style.opacity=(handoff>=1?0:alpha[i]).toFixed(4);
-      scene.style.zIndex=String(i+1);
-      const start=i===0?0:i===1?.285:.655;
-      const spacing=i===0?.04:i===1?.055:.055;
-      irpSteps[i].forEach((el,j)=>{
-        // The first central node stays visible before the section is pinned.
-        const reveal=ease((q-start-j*spacing)/.075);
-        el.style.setProperty('--bb-irp-alpha',(i===0&&j===0?(.25+.75*reveal):reveal).toFixed(4));
-        el.style.setProperty('--bb-irp-y',(15*(1-reveal)).toFixed(2)+'px');
-        el.style.setProperty('--bb-irp-draw',reveal.toFixed(4));
-      });
+    return clamp(-track.getBoundingClientRect().top/distance);
+  }
+  function activate(scenes,active){
+    scenes.forEach((scene,i)=>{
+      scene.classList.toggle('is-active',i===active);
+      scene.setAttribute('aria-hidden',String(i!==active));
     });
-    // 2) Repair sequence: the next shot stays anchored on the workbench;
-    //    the prior shot moves up-right toward the viewer and fades away.
-    const w=clamp((p-.485)/.515);
+  }
+  function paintWork(w){
     const transitions=[[.16,.27],[.39,.50],[.79,.90]];
     let current=0,transition=-1,t=0;
     for(let i=0;i<transitions.length;i++){
@@ -7109,9 +7126,7 @@ blackboxPricing.load();
     }
     work.forEach((scene,i)=>{
       let opacity=0,z=4,exit=0;
-      if(p<.485){
-        if(i===0){opacity=handoff;z=11;}
-      }else if(transition!==-1){
+      if(transition!==-1){
         if(i===transition){opacity=1-t;exit=t;z=12;}
         else if(i===transition+1){opacity=1;z=11;}
       }else if(i===current){opacity=1;z=11;}
@@ -7121,16 +7136,39 @@ blackboxPricing.load();
       scene.style.setProperty('--bb-work-y',(-20*exit).toFixed(3)+'%');
       scene.style.setProperty('--bb-work-scale',(1+.32*exit).toFixed(4));
     });
-    if(handoff>=.5)active=3+(transition!==-1&&t>=.5?transition+1:current);
-    scenes.forEach((scene,i)=>{
-      scene.classList.toggle('is-active',i===active);
-      scene.setAttribute('aria-hidden',String(i!==active));
-    });
-    irpLinks.forEach(el=>el.tabIndex=active===2?0:-1);
-    // The diagnostic ring and checkmark light successively, in order,
-    // while scene 3 holds. No timeout; reverse scroll also reverses the lights.
+    activate(work,transition!==-1&&t>=.5?transition+1:current);
     const starts=[.515,.605,.695],span=.060;
     checks.forEach((check,i)=>check.style.setProperty('--bb-check',ease((w-starts[i])/span).toFixed(4)));
+  }
+  function paintIrp(q){
+    const a=ease((q-.25)/.16),b=ease((q-.62)/.16);
+    const active=b>=.5?2:a>=.5?1:0,alpha=[1,a,b];
+    irp.forEach((scene,i)=>{
+      scene.style.opacity=alpha[i].toFixed(4);
+      scene.style.zIndex=String(i+1);
+      const start=i===0?0:i===1?.285:.655;
+      const spacing=i===0?.04:.055;
+      irpSteps[i].forEach(el=>{
+        const j=Number(el.dataset.irpStep)||0;
+        const reveal=ease((q-start-j*spacing)/.075);
+        // The scope label is always legible as the section is approached.
+        const visible=el.classList.contains('bb-irp-applies')?1:(i===0&&j===0?(.25+.75*reveal):reveal);
+        el.style.setProperty('--bb-irp-alpha',visible.toFixed(4));
+        el.style.setProperty('--bb-irp-y',(el.classList.contains('bb-irp-applies')?0:15*(1-reveal)).toFixed(2)+'px');
+        el.style.setProperty('--bb-irp-draw',reveal.toFixed(4));
+      });
+    });
+    activate(irp,active);
+    irpLinks.forEach(el=>el.tabIndex=active===2?0:-1);
+  }
+  function paint(){
+    raf=0;
+    if(home?.hidden||!workTrack.getClientRects().length||!irpTrack.getClientRects().length)return;
+    if(noMotion.matches||!CSS.supports('width','1cqw')){reset();return;}
+    if(workTrack.dataset.ready!=='true')workTrack.dataset.ready='true';
+    if(irpTrack.dataset.ready!=='true')irpTrack.dataset.ready='true';
+    paintWork(progress(workTrack,workPin));
+    paintIrp(progress(irpTrack,irpPin));
   }
   function schedule(){if(!raf)raf=requestAnimationFrame(paint);}
   window.addEventListener('scroll',schedule,{passive:true});
@@ -7139,7 +7177,7 @@ blackboxPricing.load();
   window.addEventListener('pageshow',schedule);
   if(noMotion.addEventListener)noMotion.addEventListener('change',schedule);else if(noMotion.addListener)noMotion.addListener(schedule);
   if('MutationObserver'in window&&home)new MutationObserver(schedule).observe(home,{attributes:true,attributeFilter:['hidden']});
-  if('ResizeObserver'in window)new ResizeObserver(schedule).observe(pin);
+  if('ResizeObserver'in window){const observer=new ResizeObserver(schedule);observer.observe(workPin);observer.observe(irpPin);}
   paint();
 })();
 </script>
