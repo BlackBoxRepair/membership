@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F5F5F7">
-  <meta name="blackbox-version" content="V85">
+  <meta name="blackbox-version" content="V86">
   <meta name="description" content="黑盒子維修中心｜手機、平板、筆電、Apple Watch 維修。">
   <title>黑盒子維修中心｜BLACK BOX</title>
   <style>
@@ -1321,6 +1321,8 @@
 .booking-view .booking-contact .booking-field:first-of-type { margin-top:10px; }
 .booking-view .booking-consent-card { background:#E8E8EC; border-radius:24px; padding:20px; margin-top:24px; }
 .booking-view .booking-consent-card p { font-size:var(--type-body); line-height:var(--type-leading-body); }
+.booking-view .booking-repair-notice-list { margin:0; padding-inline-start:1.55em; list-style-type:decimal; display:grid; gap:10px; font-size:var(--type-body); line-height:var(--type-leading-body); }
+.booking-view .booking-repair-notice-list li { padding-inline-start:2px; overflow-wrap:anywhere; }
 .booking-view .booking-consent { display:flex; align-items:flex-start; gap:11px; margin-top:16px; font-size:var(--type-body); line-height:var(--type-leading-body); cursor:pointer; }
 .booking-view .booking-consent input { width:23px; height:23px; flex:0 0 23px; margin:0; accent-color:#0D0D0F; cursor:pointer; }
 .booking-view .booking-preview-note { font-size:var(--type-caption) !important; color:var(--booking-muted); margin-top:12px; }
@@ -4823,8 +4825,8 @@ html[data-bb-home-active="true"]{scroll-behavior:auto;overflow-anchor:none}
           </div>
         </div>
         <label class="booking-field" id="booking-manual-model-field" hidden>
-          <span class="booking-field-label">裝置型號</span>
-          <input class="booking-input" id="booking-manual-model" maxlength="100" placeholder="請輸入您的裝置型號" autocomplete="off">
+          <span class="booking-field-label">裝置型號<span class="booking-required-mark" aria-hidden="true">*</span></span>
+          <input class="booking-input" id="booking-manual-model" maxlength="100" placeholder="請輸入您的裝置型號" autocomplete="off" disabled aria-required="false">
         </label>
       <section class="booking-items-section" id="booking-items-section">
         <p id="booking-data-status" class="price-source-note" role="status" hidden></p>
@@ -4833,15 +4835,15 @@ html[data-bb-home-active="true"]{scroll-behavior:auto;overflow-anchor:none}
         </div>
         <div class="booking-project-list" id="booking-projects" role="group" aria-label="活動專案"><p class="booking-project-empty" role="status">暫無適用專案</p></div>
         <label class="booking-field">
-          <span class="booking-field-label">狀況描述</span>
-          <textarea class="booking-textarea" id="booking-device-note" maxlength="1000" placeholder="簡單描述目前狀況，例如：電池健康度 78%、觸控明顯異常"></textarea>
+          <span class="booking-field-label">狀況描述<span class="booking-required-mark" aria-hidden="true">*</span></span>
+          <textarea class="booking-textarea" id="booking-device-note" required aria-required="true" maxlength="1000" placeholder="簡單描述目前狀況，例如：電池健康度 78%、觸控明顯異常"></textarea>
         </label>
       </section>
           </div>
           <div class="booking-device-panel" id="booking-other-panel" hidden inert aria-hidden="true">
             <label class="booking-field">
               <span class="booking-field-label">設備型號<span class="booking-required-mark" id="booking-other-model-required" aria-hidden="true">*</span></span>
-              <input class="booking-input" id="booking-other-model" maxlength="100" placeholder="請輸入您的設備型號" autocomplete="off" aria-required="true">
+              <input class="booking-input" id="booking-other-model" maxlength="100" placeholder="請輸入您的設備型號" autocomplete="off" required aria-required="true">
             </label>
             <label class="booking-unknown-model">
               <input type="checkbox" id="booking-other-unknown">
@@ -4853,14 +4855,14 @@ html[data-bb-home-active="true"]{scroll-behavior:auto;overflow-anchor:none}
             </section>
             <label class="booking-field">
               <span class="booking-field-label">狀況描述<span class="booking-required-mark" aria-hidden="true">*</span></span>
-              <textarea class="booking-textarea" id="booking-other-note" maxlength="1000" placeholder="請描述設備目前遇到的問題" aria-required="true"></textarea>
+              <textarea class="booking-textarea" id="booking-other-note" maxlength="1000" placeholder="請描述設備目前遇到的問題" required aria-required="true"></textarea>
             </label>
           </div>
         </div>
       </section>
       <p class="booking-error" id="booking-device-error" role="alert" hidden></p>
       <div class="booking-actions">
-        <button class="booking-btn" id="booking-add-device" type="button">＋ 加入預約單</button>
+        <button class="booking-btn" id="booking-add-device" type="button" disabled>＋ 加入預約單</button>
         <button class="booking-btn primary" id="booking-next-time" type="button" disabled>下一步：選擇時間</button>
       </div>
       <p class="booking-help booking-centered" style="margin-top:12px">單台裝置可直接進入下一步；多台裝置請先加入預約單（最多 3 台）。</p>
@@ -4959,7 +4961,14 @@ html[data-bb-home-active="true"]{scroll-behavior:auto;overflow-anchor:none}
           <textarea class="booking-textarea" id="booking-contact-note" name="note" maxlength="1000" placeholder="其他想先告訴門市的事項"></textarea>
         </label>
         <div class="booking-consent-card">
-          <p>送出後，門市會致電確認，確認後預約才算成立。如需改期，請提前聯絡門市。</p>
+          <ol class="booking-repair-notice-list" aria-label="送修注意事項">
+            <li>一般設備維修不需刪除資料，但仍然有系統自動校正的風險，若為重要資料仍建議在送修前自行備份。</li>
+            <li>如要做主機板硬碟維修、擴容服務或系統刷機，資料一定會做清除，送修之前請自行做好資料備份。</li>
+            <li>蘋果原廠零件更換時需解除iCloud尋找功能，建議事先在設定&gt;Apple帳號&gt;尋找，關閉「尋找我的iPhone」功能。</li>
+            <li>大多數設備拆機需從背蓋做拆卸，若有包膜，維修過程中不保包膜完整。</li>
+            <li>部分較舊機型，特別是安卓手機在拆卸過程中會有脫漆風險。</li>
+            <li>若設備仍在原廠保固期間內請自行評估是否送修。</li>
+          </ol>
           <label class="booking-consent"><input type="checkbox" id="booking-consent" required><span>我同意服務條款與隱私政策</span></label>
           <p class="booking-preview-note">目前為介面預覽，尚未連線門市預約系統，資料不會送出。</p>
         </div>
@@ -6010,6 +6019,7 @@ const blackboxBooking = (() => {
       ?alternateDraft:{draft:newDraft(showOther?otherDevice:'iPhone'),moreExpanded:false};
     alternateDraft=saved;
     state.draft=target.draft;state.moreExpanded=target.moreExpanded;
+    if(showOther)state.draft.selectionTouched=true;
     renderedProjects=null;
     setError('booking-device-error');renderDraft(true);
   }
@@ -6085,13 +6095,15 @@ const blackboxBooking = (() => {
   }
   function draftReady() {
     const d=state.draft;
-    const ready=isOtherDraft(d)
-      ? (d.unknownModel || d.model.trim()) && d.note.trim()
-      : d.model.trim();
+    const modelReady=Boolean(d.model.trim()||(isOtherDraft(d)&&d.unknownModel));
+    const ready=modelReady&&Boolean(d.note.trim());
     return Boolean(ready && (!(d.device==='iPhone'&&blackboxPricing.loading())) && (state.editId!==null || state.cart.length<3));
   }
   function updateNextButton() {
-    $('booking-next-time').disabled=!(state.cart.length>0 || draftReady());
+    const ready=draftReady();
+    // 已加入的裝置可直接繼續；新增或編輯中的裝置必須填妥型號及狀況。
+    $('booking-next-time').disabled=!(ready || (state.cart.length>0&&!draftDirty()));
+    $('booking-add-device').disabled=!ready;
   }
   function refreshProjects(){drawProjects();updateNextButton();}
   function renderDraft(animateMode=false) {
@@ -6102,6 +6114,7 @@ const blackboxBooking = (() => {
       if(model.value!==draft.model)model.value=draft.model;
       unknown.checked=Boolean(draft.unknownModel);
       model.disabled=unknown.checked;
+      model.required=!unknown.checked;
       model.setAttribute('aria-required',String(!unknown.checked));
       $('booking-other-model-required').hidden=unknown.checked;
       if(note.value!==draft.note)note.value=draft.note;
@@ -6110,6 +6123,10 @@ const blackboxBooking = (() => {
     press($('booking-device-tabs'),'data-book-device',draft.device);
     $('booking-iphone-select').hidden=!isPhone;
     $('booking-manual-model-field').hidden=isPhone;
+    const manualModel=$('booking-manual-model');
+    manualModel.disabled=isPhone;
+    manualModel.required=!isPhone;
+    manualModel.setAttribute('aria-required',String(!isPhone));
     if (isPhone) {
       drawChoices($('booking-series-grid'),baseSeries,'data-book-series',draft.series,text=>text,extraSeries.length?more:null);
       drawChoices($('booking-series-extra'),extraSeries,'data-book-series',draft.series);
@@ -6131,7 +6148,6 @@ const blackboxBooking = (() => {
     $('booking-device-title').textContent=state.editId===null?'新增裝置':'編輯裝置';
     $('booking-add-device').textContent=state.editId===null?'＋ 加入預約單':'儲存修改';
     const full=state.cart.length>=3 && state.editId===null;
-    $('booking-add-device').disabled=full||(state.draft.device==='iPhone'&&blackboxPricing.loading());
     // 滿三台時收起新增表單，編輯或刪除既有裝置後仍可繼續操作。
     $('booking-device-section').hidden=full;
   }
@@ -6172,7 +6188,6 @@ const blackboxBooking = (() => {
     updateNextButton();
     $('booking-time-summary').textContent='已加入 '+state.cart.length+' 個裝置：'+state.cart.map(detailLine).join('；');
     const full=state.cart.length>=3 && state.editId===null;
-    $('booking-add-device').disabled=full||(state.draft.device==='iPhone'&&blackboxPricing.loading());
     // 滿三台時收起新增表單，編輯或刪除既有裝置後仍可繼續操作。
     $('booking-device-section').hidden=full;
   }
@@ -6200,7 +6215,7 @@ const blackboxBooking = (() => {
     if (!d.model.trim() && !(other&&d.unknownModel)) {
       setError('booking-device-error',other?'請填寫設備型號，或勾選「不確定型號」。':'請先選擇或輸入裝置型號。');return false;
     }
-    if(other&&!d.note.trim()){setError('booking-device-error','請填寫設備的狀況描述。');return false;}
+    if(!d.note.trim()){setError('booking-device-error','請填寫設備的狀況描述。');return false;}
     if (state.editId===null && state.cart.length>=3) { setError('booking-device-error','最多可加入 3 個裝置。'); return false; }
     const project=applicableProjects(d).find(p=>p.id===d.projectId);
     if(d.projectId&&!project){refreshProjects();setError('booking-device-error','所選活動已不適用，請重新確認活動專案。');return false;}
@@ -6237,6 +6252,7 @@ const blackboxBooking = (() => {
     const device=selected.getAttribute('data-book-device');
     if (device===state.draft.device) return;
     state.draft=newDraft(device);
+    state.draft.selectionTouched=true;
     state.moreExpanded=false;
     setError('booking-device-error');
     renderDraft();
@@ -6247,7 +6263,7 @@ const blackboxBooking = (() => {
     const series=selected.getAttribute('data-book-series');
     if (!deviceCatalog.iPhone[series]) return;
     state.draft.selectionTouched=true;
-    if(state.draft.series===series)return;
+    if(state.draft.series===series){updateNextButton();return;}
     state.draft.series=series;
     state.draft.model=deviceCatalog.iPhone[series][0];
     state.draft.projectId=null;
