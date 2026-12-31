@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F5F5F7">
-  <meta name="blackbox-version" content="V81">
+  <meta name="blackbox-version" content="V82">
   <meta name="description" content="黑盒子維修中心｜手機、平板、筆電、Apple Watch 維修。">
   <title>黑盒子維修中心｜BLACK BOX</title>
   <style>
@@ -5620,8 +5620,13 @@ const blackboxPricing = (() => {
     const series=Object.keys(deviceCatalog.iPhone)[0]||null;
     return {series,model:deviceCatalog.iPhone[series]?.[0]||null};
   }
-  function batteryOptions(series,model){
+  function batteryOptions(series,model,booking=false){
     const rows=rowsFor('battery',series,model);
+    // 預約項目不應因缺少此機型的公開電池報價而消失。
+    // 僅提供詢價意願選項，不宣稱零件可供應，也不填入未經確認的價格或保固。
+    if(booking&&!rows.length){
+      return Object.values(batteryInfo).map(info=>({...info,warranty:'方案及保固由門市確認',quote:null,inquiry:true}));
+    }
     if(sources.battery.rows.length||(sources.battery.ok&&sources.parts.rows.length)){
       return rows.map(row=>{
         const info=batteryInfo[row.service_option_id]||{key:row.service_option_id,label:row.service_option_id.replace(/_/g,' '),warranty:''};
@@ -5662,7 +5667,7 @@ const blackboxPricing = (() => {
     return stack;
   }
   function renderBattery(container,series,model,booking){
-    const options=batteryOptions(series,model);
+    const options=batteryOptions(series,model,booking);
     const stamp=JSON.stringify([revision,series,model,booking]);
     if(container.dataset.priceStamp!==stamp){
       const frag=document.createDocumentFragment();
@@ -5677,7 +5682,7 @@ const blackboxPricing = (() => {
       container.replaceChildren(frag);container.dataset.priceStamp=stamp;
       const card=container.closest('section,div.booking-battery');
       const title=booking?card?.querySelector('.booking-battery-title'):document.getElementById('battery-title');
-      if(title)title.textContent=options.length===2?'兩種方案，依需求更換':'依需求更換電池';
+      if(title)title.textContent=booking&&options.every(info=>info.inquiry)?'選擇欲詢問的電池方案':options.length===2?'兩種方案，依需求更換':'依需求更換電池';
     }
     return options;
   }
@@ -5708,7 +5713,7 @@ const blackboxPricing = (() => {
   }
   return {load,groups,batteryOptions,renderBattery,priceMarkup,seriesLists,firstSelection,loading:()=>loading,revision:()=>revision,
     modelId:(series,model)=>modelsByName.get(JSON.stringify([series,model])),
-    batteryLabel:(series,model,key)=>batteryOptions(series,model).find(x=>x.key===key)?.label||Object.values(batteryInfo).find(x=>x.key===key)?.label||key};
+    batteryLabel:(series,model,key)=>batteryOptions(series,model,true).find(x=>x.key===key)?.label||Object.values(batteryInfo).find(x=>x.key===key)?.label||key};
 })();
 
 // 會員服務分類選單。
@@ -6140,7 +6145,7 @@ const blackboxBooking = (() => {
     $('booking-battery').hidden=!isPhone;
     if (isPhone) {
       const batteryOptions=blackboxPricing.renderBattery($('booking-battery-options'),draft.series,draft.model,true);
-      $('booking-battery').hidden=!batteryOptions.length;
+      $('booking-battery').hidden=false;
       if(draft.battery&&!batteryOptions.some(x=>x.key===draft.battery))draft.battery=null;
       drawChoices($('booking-series-grid'),baseSeries,'data-book-series',draft.series,text=>text,extraSeries.length?more:null);
       drawChoices($('booking-series-extra'),extraSeries,'data-book-series',draft.series);
