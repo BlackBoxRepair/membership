@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F5F5F7">
-  <meta name="blackbox-version" content="V84">
+  <meta name="blackbox-version" content="V85">
   <meta name="description" content="黑盒子維修中心｜手機、平板、筆電、Apple Watch 維修。">
   <title>黑盒子維修中心｜BLACK BOX</title>
   <style>
@@ -1200,6 +1200,8 @@
   color:#FFF; background:var(--booking-dark); border-color:var(--booking-dark); font-weight:var(--type-weight-bold);
 }
 .booking-view .booking-items-section { margin-top: 28px; }
+.booking-view .booking-project-list { display:grid;gap:9px;margin-top:12px; }
+.booking-view .booking-project-empty { margin:0;padding:20px 14px;text-align:center;color:var(--booking-muted);font-size:var(--type-small);background:#FFF;border:1px solid var(--booking-border);border-radius:17px; }
 .booking-view .booking-inline-heading { display:flex; align-items:baseline; gap:12px; }
 .booking-view .booking-inline-heading .booking-help { margin:0; }
 .booking-view .booking-battery {
@@ -4827,9 +4829,9 @@ html[data-bb-home-active="true"]{scroll-behavior:auto;overflow-anchor:none}
       <section class="booking-items-section" id="booking-items-section">
         <p id="booking-data-status" class="price-source-note" role="status" hidden></p>
         <div class="booking-inline-heading">
-          <h2 class="booking-section-title">維修項目</h2><span class="booking-help">可複選</span>
+          <h2 class="booking-section-title">活動專案</h2>
         </div>
-        <div id="booking-repair-groups"></div>
+        <div class="booking-project-list" id="booking-projects" role="group" aria-label="活動專案"><p class="booking-project-empty" role="status">暫無適用專案</p></div>
         <label class="booking-field">
           <span class="booking-field-label">狀況描述</span>
           <textarea class="booking-textarea" id="booking-device-note" maxlength="1000" placeholder="簡單描述目前狀況，例如：電池健康度 78%、觸控明顯異常"></textarea>
@@ -4845,6 +4847,10 @@ html[data-bb-home-active="true"]{scroll-behavior:auto;overflow-anchor:none}
               <input type="checkbox" id="booking-other-unknown">
               <span>不確定型號</span>
             </label>
+            <section class="booking-items-section">
+              <h2 class="booking-section-title">活動專案</h2>
+              <div class="booking-project-list" id="booking-other-projects" role="group" aria-label="活動專案"><p class="booking-project-empty" role="status">暫無適用專案</p></div>
+            </section>
             <label class="booking-field">
               <span class="booking-field-label">狀況描述<span class="booking-required-mark" aria-hidden="true">*</span></span>
               <textarea class="booking-textarea" id="booking-other-note" maxlength="1000" placeholder="請描述設備目前遇到的問題" aria-required="true"></textarea>
@@ -5674,7 +5680,7 @@ const blackboxPricing = (() => {
     const priceNode=document.getElementById('price-data-status');
     if(priceNode){priceNode.textContent=message;priceNode.hidden=!message;}
     const bookingNode=document.getElementById('booking-data-status');
-    if(bookingNode){bookingNode.textContent=loading?'正在讀取機型與維修項目…':'';bookingNode.hidden=!loading;}
+    if(bookingNode){bookingNode.textContent=loading?'正在讀取機型…':'';bookingNode.hidden=!loading;}
   }
   async function load(){
     if(pending)return pending;
@@ -5897,89 +5903,36 @@ const blackboxBooking = (() => {
     gongyi: { name: '勤美公益店', open: 11, close: 20 },
     shalu: { name: '沙鹿站前店', open: 12, close: 21 }
   };
-  const otherItem = '其他（於下方狀況描述說明）';
   const otherDevice = '其他設備';
-  const inquiryItem={key:otherItem,label:otherItem,quote:null};
-  const batteryRepairItem={key:'repair-intent:battery',label:'電池更換',quote:null};
-  // 不確定維修部位：獨立於 Supabase 報價與分類之外，永遠放在維修清單最後。
-  const unknownRepairItem={key:'unknown-repair-item',label:'我不確定應該更換什麼零件',quote:null};
-  // 預約只記錄客戶想處理的問題，不預先指定零件來源、麥克風位置或維修料號。
-  // 依所選機型的原有項目合併；同一功能只顯示一個選項。
-  const bookingIntentOrder=[
-    ['螢幕','screen','螢幕更換'],
-    ['螢幕','screen-glass','螢幕外玻璃修復'],
-    ['螢幕','screen-display','螢幕顯示異常維修'],
-    ['後殼','housing','後殼更換'],
-    ['後殼','back-glass','背蓋玻璃更換'],
-    ['相機','camera','鏡頭維修'],
-    ['相機','camera-glass','鏡頭玻璃更換'],
-    ['零件與功能','speaker','喇叭／聽筒維修'],
-    ['零件與功能','microphone','麥克風維修'],
-    ['零件與功能','charging','充電孔維修'],
-    ['零件與功能','vibration','震動功能維修'],
-    ['零件與功能','buttons','按鍵維修'],
-    ['零件與功能','wireless','無線充電維修'],
-    ['零件與功能','face-id','Face ID 維修'],
-    ['零件與功能','touch-id','Touch ID 維修'],
-    ['系統與機板','system','系統維修'],
-    ['系統與機板','board','主機板維修']
-  ];
-  function simpleBookingGroups(source){
-    const found=new Set(), extra=new Map();
-    for(const group of source){
-      for(const item of group.items){
-        const id=String(item.key).toLowerCase(), label=String(item.label);
-        const raw=id+' '+label.toLowerCase();
-        // 電池由獨立的通用維修選項統一處理，不依來源報價列重複顯示。
-        if(/battery|電池/.test(raw))continue;
-        let matches=[];
-        const add=key=>matches.push(key);
-        // 先區分真正不同的修復工作，品牌、玻璃片數及鏡頭位置都不影響選項。
-        if(/screen_outer_glass|螢幕.*外玻璃/.test(raw))add('screen-glass');
-        else if(/screen_white_green|白屏|綠屏|白畫面|綠畫面|螢幕顯示異常/.test(raw))add('screen-display');
-        else if(/screen|螢幕/.test(raw))add('screen');
-        if(/rear_housing|midframe|後殼|中框/.test(raw))add('housing');
-        else if(/rear_glass|後蓋玻璃|背蓋玻璃|背玻璃/.test(raw))add('back-glass');
-        if(/camera_glass|鏡頭玻璃/.test(raw))add('camera-glass');
-        else if(/camera|鏡頭|相機/.test(raw))add('camera');
-        if(/earpiece|speaker|喇叭|聽筒/.test(raw))add('speaker');
-        if(/microphone|麥克風/.test(raw))add('microphone');
-        if(/charging_flex|charging_port|充電排線|充電孔|充電接口|有線充電/.test(raw)&&!/無線充電孔/.test(raw))add('charging');
-        if(/wireless_charging|無線充電/.test(raw))add('wireless');
-        if(/vibration|震動|振動/.test(raw))add('vibration');
-        if(/power_volume|home_button|開機鍵|電源鍵|音量鍵|home\s*鍵|按鍵/.test(raw))add('buttons');
-        if(/^(face_id|face id)|臉部辨識/.test(id)||(/^face id/i.test(label)))add('face-id');
-        if(!/no_touch_id|不含|無touch|無 touch/.test(raw)&&(/^(touch_id|touch id)/.test(id)||/^touch id/i.test(label)||/指紋辨識/.test(label)))add('touch-id');
-        if(/system_restore|system_repair|系統|刷機/.test(raw))add('system');
-        if(/logic_board|主機板|機板|主板/.test(raw))add('board');
-        if(matches.length){matches.forEach(key=>found.add(key));continue;}
-        // 新增未辨識的資料表品項時也移除品牌、料件等級及價格備註，不重複顯示。
-        const clean=label.replace(/[（(][^）)]*(?:原廠|副廠|原裝|拆機|需預約|報價)[^）)]*[）)]/g,'')
-          .replace(/Apple\s*原廠|原裝拆機|原廠|副廠|原裝|拆機|Retina/gi,'').replace(/\s+/g,' ').trim();
-        if(clean&&!extra.has(clean))extra.set(clean,{title:group.title,label:clean});
-      }
+  // 活動資料接線點：之後由正式 API / Supabase 查詢公開活動後，呼叫 setProjects(rows)。
+  // 前端介面欄位：id、title、is_published(true)；可選 is_active、is_available、
+  // device_types、model_ids、model_names（陣列），starts_at、ends_at（含時區的 ISO 日期時間）。
+  // 預設無活動；不猜測實際資料表名稱，也不製造優惠。
+  let projectRows=[],projectRevision=0;
+  function setProjects(rows){
+    const unique=new Map();
+    if(Array.isArray(rows))for(const row of rows){
+      if(!row||row.is_published!==true||row.is_active===false||row.is_available===false)continue;
+      if((typeof row.id!=='string'&&typeof row.id!=='number')||typeof row.title!=='string')continue;
+      const id=String(row.id).trim(),title=row.title.trim();
+      if(!id||!title)continue;
+      const list=value=>Array.isArray(value)?value.map(String):[];
+      const start=row.starts_at==null?null:Date.parse(row.starts_at),end=row.ends_at==null?null:Date.parse(row.ends_at);
+      if((start!==null&&!Number.isFinite(start))||(end!==null&&!Number.isFinite(end)))continue;
+      unique.set(id,{id,title,deviceTypes:list(row.device_types),modelIds:list(row.model_ids),modelNames:list(row.model_names),start,end});
     }
-    const grouped=new Map();
-    function put(title,key,label){
-      if(!grouped.has(title))grouped.set(title,[]);
-      grouped.get(title).push({key,label,quote:null});
-    }
-    for(const [title,key,label] of bookingIntentOrder)if(found.has(key))put(title,'repair-intent:'+key,label);
-    for(const [key,item] of extra)put(item.title||'其他維修','repair-intent:extra:'+key,item.label);
-    return [...grouped].map(([title,items])=>({title,items}));
+    projectRows=[...unique.values()];projectRevision++;
+    renderDraft();
   }
-  function repairGroupsFor(device,series,model){
-    let groups;
-    if(device!=='iPhone'){
-      groups=[{title:'電池',items:[batteryRepairItem]},{title:'其他',items:[{key:'螢幕更換',label:'螢幕更換',quote:null},inquiryItem]}];
-    }else{
-      groups=[{title:'電池',items:[batteryRepairItem]},...simpleBookingGroups(blackboxPricing.groups(series,model))];
-      let otherGroup=groups.find(g=>g.title==='系統與機板');
-      if(!otherGroup){otherGroup={title:'其他',items:[]};groups.push(otherGroup);}
-      otherGroup.items.push(inquiryItem);
-    }
-    groups.push({title:'',standalone:true,items:[unknownRepairItem]});
-    return groups;
+  function applicableProjects(draft){
+    const now=Date.now();
+    const modelId=draft.modelId||(draft.device==='iPhone'?blackboxPricing.modelId(draft.series,draft.model):null);
+    return projectRows.filter(p=>
+      (p.start===null||p.start<=now)&&(p.end===null||now<p.end)&&
+      (!p.deviceTypes.length||p.deviceTypes.includes(draft.device))&&
+      (!p.modelIds.length||(modelId&&p.modelIds.includes(String(modelId))))&&
+      (!p.modelNames.length||p.modelNames.includes(draft.model))
+    );
   }
   const weekdayNames = ['日','一','二','三','四','五','六'];
   const two = n => String(n).padStart(2, '0');
@@ -5996,22 +5949,15 @@ const blackboxBooking = (() => {
   }
   // 新增裝置時，系列及機型依目前清單順序自動選擇第一項。
   function newDraft(device = 'iPhone', series = baseSeries[0], model = deviceCatalog.iPhone[series]?.[0] || '') {
-    return { device, series: device === 'iPhone' ? series : null, model: device === 'iPhone' ? model : '', items:new Set(), note:'', unknownModel:false,selectionTouched:false };
-  }
-  // iPhone 維修項目預設僅展開螢幕；編輯既有裝置時一併展開已選項目所在分類。
-  // 非 iPhone 目前只有「其他」單一分類，維持展開以方便填寫。
-  function defaultCollapsed(device = 'iPhone', selectedItems = [], series=baseSeries[0],model=deviceCatalog.iPhone[series]?.[0]){
-    return new Set(device === 'iPhone' ? repairGroupsFor(device,series,model).filter(group =>
-      !group.standalone && !['電池','螢幕'].includes(group.title) && !group.items.some(item => selectedItems.includes(item.key))
-    ).map(group => group.title) : []);
+    return { device, series: device === 'iPhone' ? series : null, model: device === 'iPhone' ? model : '', projectId:null, note:'', unknownModel:false,selectionTouched:false };
   }
   const today = taiwanNow();
   const state = {
     cart: [], nextId:1, editId:null, draft:newDraft(), moreExpanded:false,
     store:'gongyi', date:today.date, time:null, monthYear:today.year, month:today.month,
-    calendarOpen:true, step:1, collapsed:defaultCollapsed(), confirmation:null, previewId:1, fromMember:false
+    calendarOpen:true, step:1, confirmation:null, previewId:1, fromMember:false
   };
-  let renderedDevice = null;
+  let renderedProjects = null;
   let alternateDraft = null;
   let displayedOther = false;
   let slideTimer = null, heightAnimation = null;
@@ -6059,13 +6005,12 @@ const blackboxBooking = (() => {
   }
   function switchDeviceMode(){
     const showOther=!isOtherDraft(state.draft);
-    const saved={draft:state.draft,moreExpanded:state.moreExpanded,collapsed:state.collapsed};
+    const saved={draft:state.draft,moreExpanded:state.moreExpanded};
     const target=alternateDraft&&isOtherDraft(alternateDraft.draft)===showOther
-      ?alternateDraft:{draft:newDraft(showOther?otherDevice:'iPhone'),moreExpanded:false,
-        collapsed:defaultCollapsed(showOther?otherDevice:'iPhone')};
+      ?alternateDraft:{draft:newDraft(showOther?otherDevice:'iPhone'),moreExpanded:false};
     alternateDraft=saved;
-    state.draft=target.draft;state.moreExpanded=target.moreExpanded;state.collapsed=target.collapsed;
-    renderedDevice=null;
+    state.draft=target.draft;state.moreExpanded=target.moreExpanded;
+    renderedProjects=null;
     setError('booking-device-error');renderDraft(true);
   }
 
@@ -6118,54 +6063,37 @@ const blackboxBooking = (() => {
       ? name.slice(7) : name;
   }
 
-  function currentRepairGroups() {
-    const d=state.draft;return repairGroupsFor(d.device,d.series,d.model);
-  }
-  function drawRepairGroups() {
-    const host=$('booking-repair-groups');
-    const frag=document.createDocumentFragment();
-    currentRepairGroups().forEach((group,index) => {
-      const box=element('section','booking-repair-group');
-      const head=element('div','booking-group-head');
-      head.appendChild(element('h3','booking-group-title',group.title));
-      const list=element('div','booking-repair-list');
-      list.id='booking-repair-list-'+index;
-      const collapsed=!group.standalone && state.collapsed.has(group.title);
-      const toggle=button('booking-link-button',collapsed?'展開⌄':'收合⌃',{
-        'data-book-group':group.title, 'aria-expanded':String(!collapsed),'aria-controls':list.id
-      });
-      head.appendChild(toggle);
-      list.hidden=collapsed;
-      group.items.forEach(item => {
-        const row=button('booking-repair-row',undefined,{'data-book-item':item.key,'aria-pressed':String(state.draft.items.has(item.key))});
-        row.disabled=state.draft.device==='iPhone'&&blackboxPricing.loading();
-        row.append(element('span','',item.label),element('span','booking-check','✓'));
-        row.lastElementChild.setAttribute('aria-hidden','true');
-        list.appendChild(row);
-      });
-      if(group.standalone){box.classList.add('booking-uncertain-repair');box.appendChild(list);}
-      else box.append(head,list);
-      frag.appendChild(box);
-    });
-    host.replaceChildren(frag);
+  function drawProjects(){
+    const d=state.draft;
+    const projects=applicableProjects(d);
+    if(d.projectId&&!projects.some(p=>p.id===d.projectId))d.projectId=null;
+    const host=$(isOtherDraft(d)?'booking-other-projects':'booking-projects');
+    const stamp=JSON.stringify([host.id,projectRevision,projects.map(p=>p.id)]);
+    if(renderedProjects!==stamp){
+      const frag=document.createDocumentFragment();
+      if(!projects.length){
+        const empty=element('p','booking-project-empty','暫無適用專案');
+        empty.setAttribute('role','status');frag.appendChild(empty);
+      }else for(const project of projects){
+        const row=button('booking-repair-row',undefined,{'data-book-project':project.id,'aria-pressed':'false'});
+        row.append(element('span','',project.title),element('span','booking-check','✓'));
+        row.lastElementChild.setAttribute('aria-hidden','true');frag.appendChild(row);
+      }
+      host.replaceChildren(frag);renderedProjects=stamp;
+    }
+    press(host,'data-book-project',d.projectId);
   }
   function draftReady() {
     const d=state.draft;
     const ready=isOtherDraft(d)
       ? (d.unknownModel || d.model.trim()) && d.note.trim()
-      : d.model.trim() && d.items.size>0;
+      : d.model.trim();
     return Boolean(ready && (!(d.device==='iPhone'&&blackboxPricing.loading())) && (state.editId!==null || state.cart.length<3));
   }
   function updateNextButton() {
-    // 有已加入裝置，或目前草稿已選好型號和至少一項維修，即可進下一步。
     $('booking-next-time').disabled=!(state.cart.length>0 || draftReady());
   }
-  function updateRepairPressed() {
-    Array.from($('booking-repair-groups').querySelectorAll('[data-book-item]')).forEach(row => {
-      row.setAttribute('aria-pressed',String(state.draft.items.has(row.getAttribute('data-book-item'))));
-    });
-    updateNextButton();
-  }
+  function refreshProjects(){drawProjects();updateNextButton();}
   function renderDraft(animateMode=false) {
     const draft=state.draft;
     const isOther=isOtherDraft(draft);
@@ -6177,7 +6105,6 @@ const blackboxBooking = (() => {
       model.setAttribute('aria-required',String(!unknown.checked));
       $('booking-other-model-required').hidden=unknown.checked;
       if(note.value!==draft.note)note.value=draft.note;
-      updateNextButton();
     }else{
     const isPhone=draft.device==='iPhone';
     press($('booking-device-tabs'),'data-book-device',draft.device);
@@ -6197,15 +6124,8 @@ const blackboxBooking = (() => {
       $('booking-manual-model').value=draft.model;
     }
     if ($('booking-device-note').value!==draft.note) $('booking-device-note').value=draft.note;
-    const renderKey=JSON.stringify([draft.device,draft.series,draft.model,blackboxPricing.revision()]);
-    if (renderedDevice!==renderKey) {
-      const valid=new Set(currentRepairGroups().flatMap(g=>g.items.map(x=>x.key)));
-      draft.items=new Set([...draft.items].filter(key=>valid.has(key)));
-      drawRepairGroups();
-      renderedDevice=renderKey;
     }
-    updateRepairPressed();
-    }
+    refreshProjects();
     syncDeviceMode(isOther,animateMode);
     $('booking-edit-banner').hidden=state.editId===null;
     $('booking-device-title').textContent=state.editId===null?'新增裝置':'編輯裝置';
@@ -6216,16 +6136,13 @@ const blackboxBooking = (() => {
     $('booking-device-section').hidden=full;
   }
 
-  function itemNames(device) {
-    return [...device.items];
-  }
   function deviceName(device) {
     if(isOtherDraft(device))return device.unknownModel?'不確定型號':device.model;
     return device.device==='iPhone' ? device.model : device.device+' '+device.model;
   }
   function detailLine(device) {
-    if(isOtherDraft(device))return deviceName(device)+'｜狀況描述：'+device.note;
-    return deviceName(device)+'（'+itemNames(device).join('、')+'）';
+    return deviceName(device)+(device.projectTitle?'（活動專案：'+device.projectTitle+'）':'')+
+      (isOtherDraft(device)&&device.note?'｜狀況描述：'+device.note:'');
   }
   function confirmationModel(device) {
     if(isOtherDraft(device))return deviceName(device);
@@ -6233,8 +6150,7 @@ const blackboxBooking = (() => {
       ? device.model : device.device+' '+device.model;
   }
   function confirmationServices(device) {
-    if(isOtherDraft(device))return ['狀況描述：'+device.note];
-    return [...device.items];
+    return [device.projectTitle?'活動專案：'+device.projectTitle:'',device.note?'狀況描述：'+device.note:''].filter(Boolean);
   }
   function renderCart() {
     $('booking-cart-count').textContent=String(state.cart.length);
@@ -6247,7 +6163,7 @@ const blackboxBooking = (() => {
         element('span','','／'),
         button('booking-link-button','刪除',{'data-book-delete':String(item.id),'aria-label':'刪除 '+deviceName(item)})
       );
-      card.append(controls,element('p','booking-cart-description',isOtherDraft(item)?deviceName(item):detailLine(item)));
+      card.append(controls,element('p','booking-cart-description',deviceName(item)+(item.projectTitle?'（活動專案：'+item.projectTitle+'）':'')));
       if (item.note) card.appendChild(element('p','booking-muted',item.note));
       frag.appendChild(card);
     });
@@ -6262,15 +6178,14 @@ const blackboxBooking = (() => {
   }
   function draftDirty() {
     const d=state.draft;
-    return state.editId!==null || d.items.size>0 || !!d.note.trim() || !!d.unknownModel || (d.device!=='iPhone' && !!d.model.trim());
+    return state.editId!==null || d.selectionTouched || !!d.projectId || !!d.note.trim() || !!d.unknownModel || (d.device!=='iPhone' && !!d.model.trim());
   }
   function resetDraft() {
     alternateDraft=null;
     state.editId=null;
     state.draft=newDraft();
     state.moreExpanded=false;
-    state.collapsed=defaultCollapsed();
-    renderedDevice=null;
+    renderedProjects=null;
     renderDraft();
   }
   function clearPreview() {
@@ -6281,21 +6196,17 @@ const blackboxBooking = (() => {
     const d=state.draft;
     setError('booking-device-error');
     const other=isOtherDraft(d);
-    if(d.device==='iPhone'&&blackboxPricing.loading()){setError('booking-device-error','正在讀取報價，請稍候。');return false;}
+    if(d.device==='iPhone'&&blackboxPricing.loading()){setError('booking-device-error','正在讀取機型，請稍候。');return false;}
     if (!d.model.trim() && !(other&&d.unknownModel)) {
       setError('booking-device-error',other?'請填寫設備型號，或勾選「不確定型號」。':'請先選擇或輸入裝置型號。');return false;
     }
-    if(other) {
-      if(!d.note.trim()){setError('booking-device-error','請填寫設備的狀況描述。');return false;}
-    }else{
-      if(!d.items.size){setError('booking-device-error','請至少選擇一項維修項目。');return false;}
-      if(d.items.has(otherItem)&&!d.note.trim()){setError('booking-device-error','選擇其他項目時，請填寫狀況描述。');return false;}
-    }
+    if(other&&!d.note.trim()){setError('booking-device-error','請填寫設備的狀況描述。');return false;}
     if (state.editId===null && state.cart.length>=3) { setError('booking-device-error','最多可加入 3 個裝置。'); return false; }
-    const labels=new Map(currentRepairGroups().flatMap(g=>g.items.map(x=>[x.key,x.label])));
+    const project=applicableProjects(d).find(p=>p.id===d.projectId);
+    if(d.projectId&&!project){refreshProjects();setError('booking-device-error','所選活動已不適用，請重新確認活動專案。');return false;}
     const saved={id:state.editId===null?state.nextId++:state.editId,device:d.device,series:d.series,
       model:other&&d.unknownModel?'':d.model.trim(),modelId:d.device==='iPhone'?(blackboxPricing.modelId(d.series,d.model)||null):null,unknownModel:other&&Boolean(d.unknownModel),
-      itemKeys:other?[]:Array.from(d.items),items:other?[]:Array.from(d.items,key=>labels.get(key)||key),note:d.note.trim()};
+      projectId:project?.id||null,projectTitle:project?.title||null,note:d.note.trim()};
     if (state.editId!==null) {
       const index=state.cart.findIndex(item=>item.id===state.editId);
       if (index<0) { resetDraft();return false; }
@@ -6310,7 +6221,7 @@ const blackboxBooking = (() => {
   $('booking-other-toggle').addEventListener('click',switchDeviceMode);
   $('booking-other-model').addEventListener('input',event=>{
     if(!isOtherDraft(state.draft))return;
-    state.draft.model=event.target.value;setError('booking-device-error');updateNextButton();
+    state.draft.model=event.target.value;setError('booking-device-error');refreshProjects();
   });
   $('booking-other-unknown').addEventListener('change',event=>{
     if(!isOtherDraft(state.draft))return;
@@ -6327,7 +6238,6 @@ const blackboxBooking = (() => {
     if (device===state.draft.device) return;
     state.draft=newDraft(device);
     state.moreExpanded=false;
-    state.collapsed=defaultCollapsed(device);
     setError('booking-device-error');
     renderDraft();
   });
@@ -6340,8 +6250,7 @@ const blackboxBooking = (() => {
     if(state.draft.series===series)return;
     state.draft.series=series;
     state.draft.model=deviceCatalog.iPhone[series][0];
-    state.draft.items.clear();
-    state.collapsed=defaultCollapsed('iPhone',[],series,state.draft.model);
+    state.draft.projectId=null;
     setError('booking-device-error');
     renderDraft();
   }
@@ -6353,29 +6262,20 @@ const blackboxBooking = (() => {
     const next=selected.getAttribute('data-book-model');
     state.draft.selectionTouched=true;
     if(next!==state.draft.model){
-      state.draft.model=next;state.draft.items.clear();
-      state.collapsed=defaultCollapsed('iPhone',[],state.draft.series,next);
+      state.draft.model=next;state.draft.projectId=null;
     }
     setError('booking-device-error');renderDraft();
   });
-  $('booking-manual-model').addEventListener('input',event=>{ state.draft.model=event.target.value;setError('booking-device-error');updateNextButton(); });
+  $('booking-manual-model').addEventListener('input',event=>{ state.draft.model=event.target.value;setError('booking-device-error');refreshProjects(); });
   $('booking-device-note').addEventListener('input',event=>{ state.draft.note=event.target.value;setError('booking-device-error');updateNextButton(); });
-  $('booking-repair-groups').addEventListener('click',event=>{
-    const group=event.target.closest('[data-book-group]');
-    if (group) {
-      const title=group.getAttribute('data-book-group');
-      const expanded=group.getAttribute('aria-expanded')==='true';
-      if(expanded) state.collapsed.add(title);else state.collapsed.delete(title);
-      group.setAttribute('aria-expanded',String(!expanded));
-      group.textContent=expanded?'展開⌄':'收合⌃';
-      $(group.getAttribute('aria-controls')).hidden=expanded;
-      return;
-    }
-    const row=event.target.closest('[data-book-item]');
-    if (!row) return;
-    const item=row.getAttribute('data-book-item');
-    if (state.draft.items.has(item)) state.draft.items.delete(item); else state.draft.items.add(item);
-    setError('booking-device-error');updateRepairPressed();
+  for(const id of ['booking-projects','booking-other-projects'])$(id).addEventListener('click',event=>{
+    const row=event.target.closest('[data-book-project]');
+    if(!row)return;
+    const projectId=row.dataset.bookProject;
+    if(!applicableProjects(state.draft).some(p=>p.id===projectId))return;
+    // 每台裝置可選擇一個專案，也可以再次點選取消；不是必填。
+    state.draft.projectId=state.draft.projectId===projectId?null:projectId;
+    setError('booking-device-error');refreshProjects();
   });
   $('booking-add-device').addEventListener('click',()=>saveDevice());
   $('booking-cancel-edit').addEventListener('click',()=>{resetDraft();setError('booking-device-error');});
@@ -6389,9 +6289,9 @@ const blackboxBooking = (() => {
       alternateDraft=null;
       state.editId=selected.id;
       state.draft={device:selected.device,series:selected.series,model:selected.model,
-        items:new Set(selected.itemKeys||selected.items),note:selected.note,unknownModel:Boolean(selected.unknownModel),selectionTouched:true};
+        projectId:selected.projectId||null,note:selected.note,unknownModel:Boolean(selected.unknownModel),selectionTouched:true};
       state.moreExpanded=extraSeries.includes(selected.series);
-      state.collapsed=defaultCollapsed(selected.device,selected.itemKeys||selected.items,selected.series,selected.model);renderedDevice=null;
+      renderedProjects=null;
       setError('booking-device-error');renderDraft();
       $('booking-device-section').scrollIntoView({block:'start',behavior:'smooth'});
     } else if(remove) {
@@ -6404,8 +6304,11 @@ const blackboxBooking = (() => {
   $('booking-next-time').addEventListener('click',()=>{
     // 單台裝置可省略「加入預約單」；有未儲存的新增或編輯資料時，
     // 使用同一套驗證及儲存邏輯，成功後才繼續，避免遺漏或重複加入。
-    if (draftDirty() && !saveDevice(false)) return;
+    if ((!state.cart.length||draftDirty()) && !saveDevice(false)) return;
     if (!state.cart.length) return;
+    if(state.cart.some(d=>d.projectId&&!applicableProjects(d).some(p=>p.id===d.projectId))){
+      setError('booking-device-error','預約單中的活動已不適用，請編輯該裝置重新確認。');return;
+    }
     window.location.hash='booking-time';
   });
   document.addEventListener('blackbox:book-model',event=>{
@@ -6422,35 +6325,32 @@ const blackboxBooking = (() => {
       return;
     }
     alternateDraft=null;
-    state.collapsed=defaultCollapsed(state.draft.device,[],state.draft.series,state.draft.model);
-    renderedDevice=null;renderDraft();
+    renderedProjects=null;renderDraft();
   });
   document.addEventListener('blackbox:prices-ready',()=>{
     const lists=blackboxPricing.seriesLists();baseSeries=lists.base;extraSeries=lists.extra;
     const d=state.draft;
     const normalizePhoneDraft=draft=>{
-      const untouched=!draft.selectionTouched&&!draft.items.size&&!draft.note.trim();
+      const untouched=!draft.selectionTouched&&!draft.projectId&&!draft.note.trim();
       if(untouched||!deviceCatalog.iPhone[draft.series]){
         const first=blackboxPricing.firstSelection();
-        draft.series=first.series;draft.model=first.model||'';draft.items.clear();
+        draft.series=first.series;draft.model=first.model||'';draft.projectId=null;
       }else if(!deviceCatalog.iPhone[draft.series].includes(draft.model)){
-        draft.model=deviceCatalog.iPhone[draft.series][0]||'';draft.items.clear();
+        draft.model=deviceCatalog.iPhone[draft.series][0]||'';draft.projectId=null;
       }
     };
     if(d.device==='iPhone'){
       normalizePhoneDraft(d);
-      // 首次預選跟隨資料庫第一個項目；有效的手動選擇及維修草稿保留。
-      state.collapsed=defaultCollapsed('iPhone',[...d.items],d.series,d.model);
+      // 首次預選跟隨資料庫第一個機型；有效的手動選擇及活動草稿保留。
       state.moreExpanded=extraSeries.includes(d.series);
     }
     // 其他設備模式中保存的前一個草稿也跟隨相同規則。
     if(alternateDraft?.draft.device==='iPhone'){
       const a=alternateDraft.draft;
       normalizePhoneDraft(a);
-      alternateDraft.collapsed=defaultCollapsed('iPhone',[...a.items],a.series,a.model);
       alternateDraft.moreExpanded=extraSeries.includes(a.series);
     }
-    renderedDevice=null;renderDraft();renderCart();
+    renderedProjects=null;renderDraft();renderCart();
   });
 
   // 日期和時段一律採台灣時間；目前只依營業時間及過去時間判斷。
@@ -6563,7 +6463,7 @@ const blackboxBooking = (() => {
     // 僅在本次頁面記憶中保存，不寫入瀏覽器儲存空間或送出個資。
     return {
       store:state.store,date:state.date,time:state.time,
-      devices:state.cart.map(device=>({...device,items:[...device.items]})),
+      devices:state.cart.map(device=>({...device})),
       name:$('booking-name').value.trim(),phone:$('booking-phone').value.trim(),
       warranty:$('booking-warranty').value,
       referral:$('booking-referral').value,
@@ -6582,7 +6482,7 @@ const blackboxBooking = (() => {
     receipt.devices.forEach(device=>{
       const services=confirmationServices(device);
       const model=confirmationModel(device);
-      frag.appendChild(element('div','booking-confirmation-device',model+'・'+services.join('、')));
+      frag.appendChild(element('div','booking-confirmation-device',model+(services.length?'・'+services.join('、'):'')));
     });
     $('booking-confirm-devices').replaceChildren(frag);
   }
@@ -6605,6 +6505,7 @@ const blackboxBooking = (() => {
       id:'preview-'+state.previewId, store:state.store,date:state.date,time:state.time,
       devices:state.confirmation.devices.map(device=>({
         model:confirmationModel(device),
+        projectId:device.projectId,projectTitle:device.projectTitle,
         services:confirmationServices(device)
       }))
     }}));
@@ -6655,7 +6556,8 @@ const blackboxBooking = (() => {
     ['booking-device-error','booking-time-error','booking-contact-error'].forEach(id=>setError(id));
     return true;
   }
-  return {show,restart,availableTimes,prettyDate,today:()=>taiwanNow().date};
+  document.addEventListener('blackbox:projects-ready',event=>setProjects(event.detail?.projects));
+  return {show,restart,availableTimes,prettyDate,setProjects,today:()=>taiwanNow().date};
 })();
 
 
@@ -6875,7 +6777,7 @@ const blackboxMemberBookings = (() => {
       card.append(head);
       record.devices.forEach(device=>{
         const section=el('div','reservation-device');
-        section.append(el('h2','reservation-model',device.model),el('p','reservation-items',device.services.join('、')));
+        section.append(el('h2','reservation-model',device.model));if(device.services.length)section.append(el('p','reservation-items',device.services.join('、')));
         card.append(section);
       });
       card.append(el('p','reservation-location',stores[record.store].name+' ・ '+stores[record.store].address));
@@ -6916,7 +6818,7 @@ const blackboxMemberBookings = (() => {
     const dl=el('dl','reservation-detail');
     dl.append(detailRow('預約狀態',statusNames[record.status]),detailRow('門市',stores[record.store].name),
       detailRow('地址',stores[record.store].address),detailRow('日期時間',dateText(record)));
-    record.devices.forEach(device=>dl.append(detailRow('裝置項目',device.model+' ・ '+device.services.join('、'))));
+    record.devices.forEach(device=>dl.append(detailRow('裝置項目',device.model+(device.services.length?' ・ '+device.services.join('、'):''))));
     const done=action('關閉',true);done.addEventListener('click',closeDialog);
     body.append(dl,dialogActions(done));showDialog('預約詳情',button);
   }
