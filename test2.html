@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F5F5F7">
-  <meta name="blackbox-version" content="V80">
+  <meta name="blackbox-version" content="V81">
   <meta name="description" content="黑盒子維修中心｜手機、平板、筆電、Apple Watch 維修。">
   <title>黑盒子維修中心｜BLACK BOX</title>
   <style>
@@ -1230,7 +1230,7 @@
 .booking-view .booking-repair-list { display:grid; gap:7px; }
 .booking-view .booking-repair-row {
   min-height:54px; width:100%; min-width:0; border:1px solid rgba(28,28,31,.025);
-  display:grid; grid-template-columns:minmax(0,1fr) auto 23px; align-items:center; gap:9px;
+  display:grid; grid-template-columns:minmax(0,1fr) 23px; align-items:center; gap:9px;
   background:#FFF; border-radius:17px; color:var(--booking-ink); padding:10px 15px;
   text-align:left; font-size:var(--type-body); line-height:var(--type-leading-title);
 }
@@ -2920,7 +2920,7 @@ html[data-ui="master-trial"] .member-dashboard-view .dashboard-gauge-label {
 .price-view .repair-row .live-price-stack,.booking-view .booking-repair-row .live-price-stack {
   max-width:112px;min-width:0;
 }
-.booking-view .booking-repair-row {grid-template-columns:minmax(0,1fr) minmax(0,max-content) 23px;}
+.booking-view .booking-repair-row {grid-template-columns:minmax(0,1fr) 23px;}
 .booking-view .booking-inline-heading {flex-wrap:wrap;gap:4px 10px;}
 .booking-view .booking-step > span:last-child {flex:0 1 auto;white-space:nowrap;}
 .booking-view .booking-day {min-height:50px;}
@@ -4618,7 +4618,7 @@ html[data-bb-home-active="true"]{scroll-behavior:auto;overflow-anchor:none}
       <section class="intro" aria-labelledby="page-title">
         <p class="eyebrow">維修價格</p>
         <h1 id="page-title">我們的價格 ，<br>不怕你看 。</h1>
-        <p class="intro-description">選機型、選項目，價格一次看清楚。<br>顯示為換到好價格，實際以門市檢測為準。</p>
+        <p class="intro-description">選擇機型，查詢電池更換價格。<br>其他維修項目請以門市檢測報價為準。</p>
         <div class="device-tabs" id="device-tabs" role="group" aria-label="裝置類型">
           <button class="device-button" type="button" data-device="iPhone" aria-pressed="true">iPhone</button>
           <button class="device-button" type="button" data-device="iPad" aria-pressed="false">iPad</button>
@@ -4678,10 +4678,8 @@ html[data-bb-home-active="true"]{scroll-behavior:auto;overflow-anchor:none}
         </div>
       </section>
 
-      <section class="repairs" id="repairs" aria-labelledby="repairs-title">
-        <h2 class="section-title" id="repairs-title">維修項目</h2>
-        <p class="section-note">依機型不同，價格以門市報價為準</p>
-        <!-- 維修項目目前只有互動按壓效果，刻意不跳轉、不顯示金額。之後可在維修項目資料表與報價查詢完成時擴充。 -->
+      <p class="section-note" id="battery-unavailable" role="status" hidden>此裝置目前未提供線上電池報價，請洽門市確認。</p>
+      <template id="bb-repair-item-fallback">
         <div class="repair-group">
           <h3 class="group-title">螢幕</h3>
           <div class="repair-list">
@@ -4725,7 +4723,7 @@ html[data-bb-home-active="true"]{scroll-behavior:auto;overflow-anchor:none}
             <button class="repair-row" type="button"><span>機板維修（檢測後報價）</span><span class="chevron" aria-hidden="true">›</span></button>
           </div>
         </div>
-      </section>
+      </template>
 
       </div></div>
       <section class="notices" aria-labelledby="notices-title">
@@ -4831,7 +4829,7 @@ html[data-bb-home-active="true"]{scroll-behavior:auto;overflow-anchor:none}
         <div class="booking-inline-heading">
           <h2 class="booking-section-title">維修項目</h2><span class="booking-help">可複選</span>
         </div>
-        <p class="booking-help">價格依所選機型顯示，實際以門市檢測報價為準</p>
+        <p class="booking-help">僅顯示電池更換價格，其他維修項目以門市檢測報價為準。</p>
         <div class="booking-battery" id="booking-battery">
           <p class="booking-battery-eyebrow">電池更換</p>
           <h3 class="booking-battery-title">兩種方案，依需求更換</h3>
@@ -5507,7 +5505,7 @@ const blackboxPricing = (() => {
   };
   const sources={
     battery:{table:'website_prices_iphone_battery',fields:'series_name,model_id,service_option_id,list_price_twd,sale_price_twd,sale_label,is_available,is_published',rows:[],ok:false},
-    parts:{table:'website_prices_iphone_parts',fields:'series_name,model_id,category,service_option_id,service_name,list_price_twd,sale_price_twd,sale_label,is_available,is_published',rows:[],ok:false}
+    parts:{table:'website_prices_iphone_parts',fields:'series_name,model_id,category,service_option_id,service_name,is_available,is_published',rows:[],ok:false}
   };
   const categoryOrder=['螢幕','後殼','相機','零件與功能','系統與機板'];
   const itemOrder=[
@@ -5522,7 +5520,7 @@ const blackboxPricing = (() => {
     battery_bsmi:{key:'third-party',label:'副廠 BSMI 認證電池',warranty:'保固 3 個月'},
     battery_apple_original:{key:'apple',label:'Apple 原廠電池',warranty:'原廠零件・保固 3 個月'}
   };
-  const fallbackGroups=Array.from(document.querySelectorAll('#repairs .repair-group')).map(group=>({
+  const fallbackGroups=Array.from(document.getElementById('bb-repair-item-fallback').content.querySelectorAll('.repair-group')).map(group=>({
     title:group.querySelector('.group-title').textContent.trim(),
     items:Array.from(group.querySelectorAll('.repair-row')).map(row=>{
       const label=row.querySelector('span').textContent.trim();
@@ -5640,7 +5638,7 @@ const blackboxPricing = (() => {
       const title=typeof quote.category==='string'&&quote.category.trim()?quote.category.trim():'其他維修';
       const label=typeof quote.service_name==='string'&&quote.service_name.trim()?quote.service_name:quote.service_option_id.replace(/_/g,' ');
       if(!map.has(title))map.set(title,[]);
-      map.get(title).push({key:quote.service_option_id,label,quote});
+      map.get(title).push({key:quote.service_option_id,label,quote:null});
     }
     return [...map].sort((a,b)=>rank(categoryOrder,a[0])-rank(categoryOrder,b[0])||zh(a[0],b[0])).map(([title,items])=>({
       title,items:items.sort((a,b)=>rank(itemOrder,a.key)-rank(itemOrder,b.key)||zh(a.label,b.label))
@@ -5684,10 +5682,9 @@ const blackboxPricing = (() => {
     return options;
   }
   function notice(){
-    if(loading)return '正在讀取公開報價…';
-    if(!sources.parts.ok||!sources.battery.ok)return '部分報價暫時無法取得，未顯示金額的項目以門市報價為準。';
-    if(!sources.parts.rows.length&&!sources.battery.rows.length)return '目前尚無公開報價，實際價格以門市報價為準。';
-    if(!sources.parts.rows.length||!sources.battery.rows.length)return '部分維修報價尚未公開，請以門市報價為準。';
+    if(loading)return '正在讀取電池報價…';
+    if(!sources.battery.ok)return '電池報價暫時無法取得，請以門市報價為準。';
+    if(!sources.battery.rows.length)return '目前尚無公開電池報價，請以門市報價為準。';
     return '';
   }
   function renderNotice(){
@@ -5754,7 +5751,7 @@ const blackboxPricing = (() => {
       const batteryCard = document.getElementById('battery-card');
       const batteryModel = document.getElementById('battery-model');
       const batteryOptions = document.getElementById('battery-options');
-      const repairs = document.getElementById('repairs');
+      const batteryUnavailable = document.getElementById('battery-unavailable');
 
       function setPressed(container, dataKey, value) {
         container.querySelectorAll('button').forEach(button => {
@@ -5792,23 +5789,6 @@ const blackboxPricing = (() => {
         selections[state.device] = { series: state.series, model: state.model };
       }
 
-      function renderPriceGroups(){
-        const stamp=JSON.stringify([blackboxPricing.revision(),state.series,state.model]);
-        if(repairs.dataset.priceStamp===stamp)return;
-        Array.from(repairs.querySelectorAll('.repair-group')).forEach(n=>n.remove());
-        blackboxPricing.groups(state.series,state.model).forEach(group=>{
-          const section=document.createElement('div');section.className='repair-group';
-          const title=document.createElement('h3');title.className='group-title';title.textContent=group.title;
-          const list=document.createElement('div');list.className='repair-list';
-          group.items.forEach(item=>{
-            const row=document.createElement('div');row.className='repair-row';
-            const label=document.createElement('span');label.textContent=item.label;
-            row.append(label,blackboxPricing.priceMarkup(item.quote));list.appendChild(row);
-          });
-          section.append(title,list);repairs.appendChild(section);
-        });
-        repairs.dataset.priceStamp=stamp;
-      }
       function render() {
         const seriesData = deviceCatalog[state.device] || {};
         const series = Object.keys(seriesData);
@@ -5844,11 +5824,7 @@ const blackboxPricing = (() => {
         batteryModel.textContent = hasModel ? state.model + ' · 電池更換' : '';
         if(!options.some(x=>x.key===state.plan))state.plan=options[0]?.key||null;
         setPressed(batteryOptions, 'plan', state.plan);
-        repairs.hidden = !isIPhone||!hasModel;
-        if(isIPhone&&hasModel){
-          renderPriceGroups();
-          repairs.hidden=!blackboxPricing.groups(state.series,state.model).length;
-        }
+        batteryUnavailable.hidden = !batteryCard.hidden;
       }
 
       deviceTabs.addEventListener('click', event => {
@@ -6116,8 +6092,7 @@ const blackboxBooking = (() => {
       group.items.forEach(item => {
         const row=button('booking-repair-row',undefined,{'data-book-item':item.key,'aria-pressed':String(state.draft.items.has(item.key))});
         row.disabled=state.draft.device==='iPhone'&&blackboxPricing.loading();
-        const price=blackboxPricing.priceMarkup(item.quote,item.key===otherItem||item.key===unknownRepairItem.key||item.label.includes('檢測後')?'檢測後報價':'門市報價');
-        row.append(element('span','',item.label),price,element('span','booking-check','✓'));
+        row.append(element('span','',item.label),element('span','booking-check','✓'));
         row.lastElementChild.setAttribute('aria-hidden','true');
         list.appendChild(row);
       });
