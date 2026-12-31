@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F5F5F7">
-  <meta name="blackbox-version" content="V82">
+  <meta name="blackbox-version" content="V84">
   <meta name="description" content="黑盒子維修中心｜手機、平板、筆電、Apple Watch 維修。">
   <title>黑盒子維修中心｜BLACK BOX</title>
   <style>
@@ -4829,23 +4829,6 @@ html[data-bb-home-active="true"]{scroll-behavior:auto;overflow-anchor:none}
         <div class="booking-inline-heading">
           <h2 class="booking-section-title">維修項目</h2><span class="booking-help">可複選</span>
         </div>
-        <p class="booking-help">僅顯示電池更換價格，其他維修項目以門市檢測報價為準。</p>
-        <div class="booking-battery" id="booking-battery">
-          <p class="booking-battery-eyebrow">電池更換</p>
-          <h3 class="booking-battery-title">兩種方案，依需求更換</h3>
-          <div class="booking-battery-options" id="booking-battery-options" role="group" aria-label="電池更換方案">
-            <button class="booking-battery-option" data-book-battery="third-party" type="button" aria-pressed="false">
-              <span class="booking-battery-name">副廠 BSMI 認證電池</span>
-              <span class="booking-battery-detail">保固 3 個月</span>
-              <span class="booking-price-placeholder">NT$ —</span>
-            </button>
-            <button class="booking-battery-option" data-book-battery="apple" type="button" aria-pressed="false">
-              <span class="booking-battery-name">Apple 原廠電池</span>
-              <span class="booking-battery-detail">原廠零件・保固 3 個月</span>
-              <span class="booking-price-placeholder">NT$ —</span>
-            </button>
-          </div>
-        </div>
         <div id="booking-repair-groups"></div>
         <label class="booking-field">
           <span class="booking-field-label">狀況描述</span>
@@ -5620,13 +5603,8 @@ const blackboxPricing = (() => {
     const series=Object.keys(deviceCatalog.iPhone)[0]||null;
     return {series,model:deviceCatalog.iPhone[series]?.[0]||null};
   }
-  function batteryOptions(series,model,booking=false){
+  function batteryOptions(series,model){
     const rows=rowsFor('battery',series,model);
-    // 預約項目不應因缺少此機型的公開電池報價而消失。
-    // 僅提供詢價意願選項，不宣稱零件可供應，也不填入未經確認的價格或保固。
-    if(booking&&!rows.length){
-      return Object.values(batteryInfo).map(info=>({...info,warranty:'方案及保固由門市確認',quote:null,inquiry:true}));
-    }
     if(sources.battery.rows.length||(sources.battery.ok&&sources.parts.rows.length)){
       return rows.map(row=>{
         const info=batteryInfo[row.service_option_id]||{key:row.service_option_id,label:row.service_option_id.replace(/_/g,' '),warranty:''};
@@ -5666,23 +5644,22 @@ const blackboxPricing = (() => {
     else line('live-price-main',quote.service_option_id.endsWith('_from')?'檢測後報價':placeholder);
     return stack;
   }
-  function renderBattery(container,series,model,booking){
-    const options=batteryOptions(series,model,booking);
-    const stamp=JSON.stringify([revision,series,model,booking]);
+  function renderBattery(container,series,model){
+    const options=batteryOptions(series,model);
+    const stamp=JSON.stringify([revision,series,model]);
     if(container.dataset.priceStamp!==stamp){
       const frag=document.createDocumentFragment();
       options.forEach(info=>{
-        const b=document.createElement('button');b.type='button';b.className=booking?'booking-battery-option':'battery-option';b.disabled=booking&&loading;
-        b.setAttribute(booking?'data-book-battery':'data-plan',info.key);
+        const b=document.createElement('button');b.type='button';b.className='battery-option';
+        b.setAttribute('data-plan',info.key);
         b.setAttribute('aria-pressed','false');
-        const name=document.createElement(booking?'span':'strong');name.className=booking?'booking-battery-name':'battery-option-title';name.textContent=info.label;
-        const detail=document.createElement('span');detail.className=booking?'booking-battery-detail':'battery-warranty';detail.textContent=info.warranty;
+        const name=document.createElement('strong');name.className='battery-option-title';name.textContent=info.label;
+        const detail=document.createElement('span');detail.className='battery-warranty';detail.textContent=info.warranty;
         b.append(name,detail,priceMarkup(info.quote));frag.appendChild(b);
       });
       container.replaceChildren(frag);container.dataset.priceStamp=stamp;
-      const card=container.closest('section,div.booking-battery');
-      const title=booking?card?.querySelector('.booking-battery-title'):document.getElementById('battery-title');
-      if(title)title.textContent=booking&&options.every(info=>info.inquiry)?'選擇欲詢問的電池方案':options.length===2?'兩種方案，依需求更換':'依需求更換電池';
+      const title=document.getElementById('battery-title');
+      if(title)title.textContent=options.length===2?'兩種方案，依需求更換':'依需求更換電池';
     }
     return options;
   }
@@ -5694,9 +5671,10 @@ const blackboxPricing = (() => {
   }
   function renderNotice(){
     const message=notice();
-    for(const id of ['price-data-status','booking-data-status']){
-      const node=document.getElementById(id);if(node){node.textContent=message;node.hidden=!message;}
-    }
+    const priceNode=document.getElementById('price-data-status');
+    if(priceNode){priceNode.textContent=message;priceNode.hidden=!message;}
+    const bookingNode=document.getElementById('booking-data-status');
+    if(bookingNode){bookingNode.textContent=loading?'正在讀取機型與維修項目…':'';bookingNode.hidden=!loading;}
   }
   async function load(){
     if(pending)return pending;
@@ -5712,8 +5690,7 @@ const blackboxPricing = (() => {
     return pending;
   }
   return {load,groups,batteryOptions,renderBattery,priceMarkup,seriesLists,firstSelection,loading:()=>loading,revision:()=>revision,
-    modelId:(series,model)=>modelsByName.get(JSON.stringify([series,model])),
-    batteryLabel:(series,model,key)=>batteryOptions(series,model,true).find(x=>x.key===key)?.label||Object.values(batteryInfo).find(x=>x.key===key)?.label||key};
+    modelId:(series,model)=>modelsByName.get(JSON.stringify([series,model]))};
 })();
 
 // 會員服務分類選單。
@@ -5824,7 +5801,7 @@ const blackboxPricing = (() => {
         // 未提供機型清單的系列，不呈現錯誤或虛構的機型及電池方案。
         // 目前僅有 iPhone 的電池與維修項目設計；其他裝置待資料補齊。
         const hasModel = Boolean(state.model && models.includes(state.model));
-        const options=hasModel&&isIPhone?blackboxPricing.renderBattery(batteryOptions,state.series,state.model,false):[];
+        const options=hasModel&&isIPhone?blackboxPricing.renderBattery(batteryOptions,state.series,state.model):[];
         batteryCard.hidden = !(isIPhone && hasModel && options.length);
         batteryModel.textContent = hasModel ? state.model + ' · 電池更換' : '';
         if(!options.some(x=>x.key===state.plan))state.plan=options[0]?.key||null;
@@ -5920,18 +5897,83 @@ const blackboxBooking = (() => {
     gongyi: { name: '勤美公益店', open: 11, close: 20 },
     shalu: { name: '沙鹿站前店', open: 12, close: 21 }
   };
-  const batteryNames = { 'third-party': '副廠 BSMI 認證電池', apple: 'Apple 原廠電池' };
   const otherItem = '其他（於下方狀況描述說明）';
   const otherDevice = '其他設備';
   const inquiryItem={key:otherItem,label:otherItem,quote:null};
+  const batteryRepairItem={key:'repair-intent:battery',label:'電池更換',quote:null};
   // 不確定維修部位：獨立於 Supabase 報價與分類之外，永遠放在維修清單最後。
   const unknownRepairItem={key:'unknown-repair-item',label:'我不確定應該更換什麼零件',quote:null};
+  // 預約只記錄客戶想處理的問題，不預先指定零件來源、麥克風位置或維修料號。
+  // 依所選機型的原有項目合併；同一功能只顯示一個選項。
+  const bookingIntentOrder=[
+    ['螢幕','screen','螢幕更換'],
+    ['螢幕','screen-glass','螢幕外玻璃修復'],
+    ['螢幕','screen-display','螢幕顯示異常維修'],
+    ['後殼','housing','後殼更換'],
+    ['後殼','back-glass','背蓋玻璃更換'],
+    ['相機','camera','鏡頭維修'],
+    ['相機','camera-glass','鏡頭玻璃更換'],
+    ['零件與功能','speaker','喇叭／聽筒維修'],
+    ['零件與功能','microphone','麥克風維修'],
+    ['零件與功能','charging','充電孔維修'],
+    ['零件與功能','vibration','震動功能維修'],
+    ['零件與功能','buttons','按鍵維修'],
+    ['零件與功能','wireless','無線充電維修'],
+    ['零件與功能','face-id','Face ID 維修'],
+    ['零件與功能','touch-id','Touch ID 維修'],
+    ['系統與機板','system','系統維修'],
+    ['系統與機板','board','主機板維修']
+  ];
+  function simpleBookingGroups(source){
+    const found=new Set(), extra=new Map();
+    for(const group of source){
+      for(const item of group.items){
+        const id=String(item.key).toLowerCase(), label=String(item.label);
+        const raw=id+' '+label.toLowerCase();
+        // 電池由獨立的通用維修選項統一處理，不依來源報價列重複顯示。
+        if(/battery|電池/.test(raw))continue;
+        let matches=[];
+        const add=key=>matches.push(key);
+        // 先區分真正不同的修復工作，品牌、玻璃片數及鏡頭位置都不影響選項。
+        if(/screen_outer_glass|螢幕.*外玻璃/.test(raw))add('screen-glass');
+        else if(/screen_white_green|白屏|綠屏|白畫面|綠畫面|螢幕顯示異常/.test(raw))add('screen-display');
+        else if(/screen|螢幕/.test(raw))add('screen');
+        if(/rear_housing|midframe|後殼|中框/.test(raw))add('housing');
+        else if(/rear_glass|後蓋玻璃|背蓋玻璃|背玻璃/.test(raw))add('back-glass');
+        if(/camera_glass|鏡頭玻璃/.test(raw))add('camera-glass');
+        else if(/camera|鏡頭|相機/.test(raw))add('camera');
+        if(/earpiece|speaker|喇叭|聽筒/.test(raw))add('speaker');
+        if(/microphone|麥克風/.test(raw))add('microphone');
+        if(/charging_flex|charging_port|充電排線|充電孔|充電接口|有線充電/.test(raw)&&!/無線充電孔/.test(raw))add('charging');
+        if(/wireless_charging|無線充電/.test(raw))add('wireless');
+        if(/vibration|震動|振動/.test(raw))add('vibration');
+        if(/power_volume|home_button|開機鍵|電源鍵|音量鍵|home\s*鍵|按鍵/.test(raw))add('buttons');
+        if(/^(face_id|face id)|臉部辨識/.test(id)||(/^face id/i.test(label)))add('face-id');
+        if(!/no_touch_id|不含|無touch|無 touch/.test(raw)&&(/^(touch_id|touch id)/.test(id)||/^touch id/i.test(label)||/指紋辨識/.test(label)))add('touch-id');
+        if(/system_restore|system_repair|系統|刷機/.test(raw))add('system');
+        if(/logic_board|主機板|機板|主板/.test(raw))add('board');
+        if(matches.length){matches.forEach(key=>found.add(key));continue;}
+        // 新增未辨識的資料表品項時也移除品牌、料件等級及價格備註，不重複顯示。
+        const clean=label.replace(/[（(][^）)]*(?:原廠|副廠|原裝|拆機|需預約|報價)[^）)]*[）)]/g,'')
+          .replace(/Apple\s*原廠|原裝拆機|原廠|副廠|原裝|拆機|Retina/gi,'').replace(/\s+/g,' ').trim();
+        if(clean&&!extra.has(clean))extra.set(clean,{title:group.title,label:clean});
+      }
+    }
+    const grouped=new Map();
+    function put(title,key,label){
+      if(!grouped.has(title))grouped.set(title,[]);
+      grouped.get(title).push({key,label,quote:null});
+    }
+    for(const [title,key,label] of bookingIntentOrder)if(found.has(key))put(title,'repair-intent:'+key,label);
+    for(const [key,item] of extra)put(item.title||'其他維修','repair-intent:extra:'+key,item.label);
+    return [...grouped].map(([title,items])=>({title,items}));
+  }
   function repairGroupsFor(device,series,model){
     let groups;
     if(device!=='iPhone'){
-      groups=[{title:'其他',items:[{key:'電池更換',label:'電池更換',quote:null},{key:'螢幕更換',label:'螢幕更換',quote:null},inquiryItem]}];
+      groups=[{title:'電池',items:[batteryRepairItem]},{title:'其他',items:[{key:'螢幕更換',label:'螢幕更換',quote:null},inquiryItem]}];
     }else{
-      groups=blackboxPricing.groups(series,model).map(g=>({title:g.title,items:[...g.items]}));
+      groups=[{title:'電池',items:[batteryRepairItem]},...simpleBookingGroups(blackboxPricing.groups(series,model))];
       let otherGroup=groups.find(g=>g.title==='系統與機板');
       if(!otherGroup){otherGroup={title:'其他',items:[]};groups.push(otherGroup);}
       otherGroup.items.push(inquiryItem);
@@ -5954,13 +5996,13 @@ const blackboxBooking = (() => {
   }
   // 新增裝置時，系列及機型依目前清單順序自動選擇第一項。
   function newDraft(device = 'iPhone', series = baseSeries[0], model = deviceCatalog.iPhone[series]?.[0] || '') {
-    return { device, series: device === 'iPhone' ? series : null, model: device === 'iPhone' ? model : '', battery:null, items:new Set(), note:'', unknownModel:false,selectionTouched:false };
+    return { device, series: device === 'iPhone' ? series : null, model: device === 'iPhone' ? model : '', items:new Set(), note:'', unknownModel:false,selectionTouched:false };
   }
   // iPhone 維修項目預設僅展開螢幕；編輯既有裝置時一併展開已選項目所在分類。
   // 非 iPhone 目前只有「其他」單一分類，維持展開以方便填寫。
   function defaultCollapsed(device = 'iPhone', selectedItems = [], series=baseSeries[0],model=deviceCatalog.iPhone[series]?.[0]){
     return new Set(device === 'iPhone' ? repairGroupsFor(device,series,model).filter(group =>
-      !group.standalone && group.title !== '螢幕' && !group.items.some(item => selectedItems.includes(item.key))
+      !group.standalone && !['電池','螢幕'].includes(group.title) && !group.items.some(item => selectedItems.includes(item.key))
     ).map(group => group.title) : []);
   }
   const today = taiwanNow();
@@ -6111,7 +6153,7 @@ const blackboxBooking = (() => {
     const d=state.draft;
     const ready=isOtherDraft(d)
       ? (d.unknownModel || d.model.trim()) && d.note.trim()
-      : d.model.trim() && (d.battery || d.items.size>0);
+      : d.model.trim() && d.items.size>0;
     return Boolean(ready && (!(d.device==='iPhone'&&blackboxPricing.loading())) && (state.editId!==null || state.cart.length<3));
   }
   function updateNextButton() {
@@ -6122,7 +6164,6 @@ const blackboxBooking = (() => {
     Array.from($('booking-repair-groups').querySelectorAll('[data-book-item]')).forEach(row => {
       row.setAttribute('aria-pressed',String(state.draft.items.has(row.getAttribute('data-book-item'))));
     });
-    press($('booking-battery-options'),'data-book-battery',state.draft.battery);
     updateNextButton();
   }
   function renderDraft(animateMode=false) {
@@ -6142,11 +6183,7 @@ const blackboxBooking = (() => {
     press($('booking-device-tabs'),'data-book-device',draft.device);
     $('booking-iphone-select').hidden=!isPhone;
     $('booking-manual-model-field').hidden=isPhone;
-    $('booking-battery').hidden=!isPhone;
     if (isPhone) {
-      const batteryOptions=blackboxPricing.renderBattery($('booking-battery-options'),draft.series,draft.model,true);
-      $('booking-battery').hidden=false;
-      if(draft.battery&&!batteryOptions.some(x=>x.key===draft.battery))draft.battery=null;
       drawChoices($('booking-series-grid'),baseSeries,'data-book-series',draft.series,text=>text,extraSeries.length?more:null);
       drawChoices($('booking-series-extra'),extraSeries,'data-book-series',draft.series);
       $('booking-series-extra').hidden=!extraSeries.length||!state.moreExpanded;
@@ -6180,7 +6217,7 @@ const blackboxBooking = (() => {
   }
 
   function itemNames(device) {
-    return [...(device.battery?[device.batteryLabel||batteryNames[device.battery]||device.battery]:[]),...device.items];
+    return [...device.items];
   }
   function deviceName(device) {
     if(isOtherDraft(device))return device.unknownModel?'不確定型號':device.model;
@@ -6197,7 +6234,7 @@ const blackboxBooking = (() => {
   }
   function confirmationServices(device) {
     if(isOtherDraft(device))return ['狀況描述：'+device.note];
-    return [...(device.battery?['電池更換（'+(device.batteryLabel||batteryNames[device.battery]||device.battery)+'）']:[]),...device.items];
+    return [...device.items];
   }
   function renderCart() {
     $('booking-cart-count').textContent=String(state.cart.length);
@@ -6225,7 +6262,7 @@ const blackboxBooking = (() => {
   }
   function draftDirty() {
     const d=state.draft;
-    return state.editId!==null || !!d.battery || d.items.size>0 || !!d.note.trim() || !!d.unknownModel || (d.device!=='iPhone' && !!d.model.trim());
+    return state.editId!==null || d.items.size>0 || !!d.note.trim() || !!d.unknownModel || (d.device!=='iPhone' && !!d.model.trim());
   }
   function resetDraft() {
     alternateDraft=null;
@@ -6251,14 +6288,13 @@ const blackboxBooking = (() => {
     if(other) {
       if(!d.note.trim()){setError('booking-device-error','請填寫設備的狀況描述。');return false;}
     }else{
-      if(!d.battery&&!d.items.size){setError('booking-device-error','請至少選擇一項維修項目。');return false;}
+      if(!d.items.size){setError('booking-device-error','請至少選擇一項維修項目。');return false;}
       if(d.items.has(otherItem)&&!d.note.trim()){setError('booking-device-error','選擇其他項目時，請填寫狀況描述。');return false;}
     }
     if (state.editId===null && state.cart.length>=3) { setError('booking-device-error','最多可加入 3 個裝置。'); return false; }
     const labels=new Map(currentRepairGroups().flatMap(g=>g.items.map(x=>[x.key,x.label])));
     const saved={id:state.editId===null?state.nextId++:state.editId,device:d.device,series:d.series,
       model:other&&d.unknownModel?'':d.model.trim(),modelId:d.device==='iPhone'?(blackboxPricing.modelId(d.series,d.model)||null):null,unknownModel:other&&Boolean(d.unknownModel),
-      battery:other?null:d.battery,batteryLabel:d.battery?blackboxPricing.batteryLabel(d.series,d.model,d.battery):null,
       itemKeys:other?[]:Array.from(d.items),items:other?[]:Array.from(d.items,key=>labels.get(key)||key),note:d.note.trim()};
     if (state.editId!==null) {
       const index=state.cart.findIndex(item=>item.id===state.editId);
@@ -6304,7 +6340,7 @@ const blackboxBooking = (() => {
     if(state.draft.series===series)return;
     state.draft.series=series;
     state.draft.model=deviceCatalog.iPhone[series][0];
-    state.draft.items.clear();state.draft.battery=null;
+    state.draft.items.clear();
     state.collapsed=defaultCollapsed('iPhone',[],series,state.draft.model);
     setError('booking-device-error');
     renderDraft();
@@ -6317,20 +6353,13 @@ const blackboxBooking = (() => {
     const next=selected.getAttribute('data-book-model');
     state.draft.selectionTouched=true;
     if(next!==state.draft.model){
-      state.draft.model=next;state.draft.items.clear();state.draft.battery=null;
+      state.draft.model=next;state.draft.items.clear();
       state.collapsed=defaultCollapsed('iPhone',[],state.draft.series,next);
     }
     setError('booking-device-error');renderDraft();
   });
   $('booking-manual-model').addEventListener('input',event=>{ state.draft.model=event.target.value;setError('booking-device-error');updateNextButton(); });
   $('booking-device-note').addEventListener('input',event=>{ state.draft.note=event.target.value;setError('booking-device-error');updateNextButton(); });
-  $('booking-battery-options').addEventListener('click',event=>{
-    const selected=event.target.closest('[data-book-battery]');
-    if (!selected) return;
-    const value=selected.getAttribute('data-book-battery');
-    state.draft.battery=state.draft.battery===value?null:value;
-    setError('booking-device-error');updateRepairPressed();
-  });
   $('booking-repair-groups').addEventListener('click',event=>{
     const group=event.target.closest('[data-book-group]');
     if (group) {
@@ -6359,7 +6388,7 @@ const blackboxBooking = (() => {
       if (draftDirty() && state.editId!==selected.id && !window.confirm('目前有尚未儲存的裝置資料，確定改為編輯此裝置？')) return;
       alternateDraft=null;
       state.editId=selected.id;
-      state.draft={device:selected.device,series:selected.series,model:selected.model,battery:selected.battery,
+      state.draft={device:selected.device,series:selected.series,model:selected.model,
         items:new Set(selected.itemKeys||selected.items),note:selected.note,unknownModel:Boolean(selected.unknownModel),selectionTouched:true};
       state.moreExpanded=extraSeries.includes(selected.series);
       state.collapsed=defaultCollapsed(selected.device,selected.itemKeys||selected.items,selected.series,selected.model);renderedDevice=null;
@@ -6400,12 +6429,12 @@ const blackboxBooking = (() => {
     const lists=blackboxPricing.seriesLists();baseSeries=lists.base;extraSeries=lists.extra;
     const d=state.draft;
     const normalizePhoneDraft=draft=>{
-      const untouched=!draft.selectionTouched&&!draft.battery&&!draft.items.size&&!draft.note.trim();
+      const untouched=!draft.selectionTouched&&!draft.items.size&&!draft.note.trim();
       if(untouched||!deviceCatalog.iPhone[draft.series]){
         const first=blackboxPricing.firstSelection();
-        draft.series=first.series;draft.model=first.model||'';draft.items.clear();draft.battery=null;
+        draft.series=first.series;draft.model=first.model||'';draft.items.clear();
       }else if(!deviceCatalog.iPhone[draft.series].includes(draft.model)){
-        draft.model=deviceCatalog.iPhone[draft.series][0]||'';draft.items.clear();draft.battery=null;
+        draft.model=deviceCatalog.iPhone[draft.series][0]||'';draft.items.clear();
       }
     };
     if(d.device==='iPhone'){
